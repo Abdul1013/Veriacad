@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Credential verification and revocation</title>
+<style>
+@page {size: 12in 6.75in;margin:0}
+*{box-sizing:border-box}body{margin:0;font:20px/1.42 "Helvetica Neue",Arial,sans-serif;color:#173e42;background:#edf3f0}
+section{width:12in;height:6.75in;padding:.52in .72in .38in;position:relative;break-after:page;background:#f7faf8;overflow:hidden;border-top:9px solid #17736b}
+section:last-child{break-after:auto}header,footer{font-size:15px;letter-spacing:.06em;color:#46655e}
+footer{position:absolute;bottom:.26in;left:.72in;right:.72in;display:flex;justify-content:space-between;border-top:1px solid #a9c0b8;padding-top:8px}
+h1{font-size:60px;line-height:1.04;letter-spacing:-.045em;max-width:920px;margin:33px 0 24px}
+h2{font-size:41px;line-height:1.08;letter-spacing:-.035em;margin:19px 0 23px}
+h3{font-size:22px;margin:0 0 7px}p{margin:0 0 14px}.lead{font-size:27px;max-width:900px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:23px}
+.box{padding:17px 20px;background:#e6f0eb;border-left:5px solid #247668}.warm{background:#faefdd;border-color:#b87530}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid #c6d6cf;padding:11px 9px}th{color:#42645b;font-size:16px}
+small{font-size:16px}strong{color:#0c4742}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:27px 0}
+.steps>div{padding:18px 13px;color:white;background:#225752;min-height:118px}.steps b{display:block;font-size:23px;margin-bottom:8px}
+.figure{display:block;font-size:60px;line-height:1.05;letter-spacing:-.06em}.compact td{padding:8px}.cover{background:#103f42;color:white}.cover header,.cover footer{color:#c5dfd5}
+.cover .box{background:#215450;border-color:#f3bb71}.cover h3{color:#fae4be}
+</style></head><body>
+<section class="cover"><header>FlexiSAF Internship · Advanced Backend · Project 5</header>
+<h1>Credential verification<br>and revocation</h1>
+<p class="lead">An employer can confirm what a school issued and whether it is still valid. An assigned reviewer can explain why it was withdrawn.</p>
+<div class="grid"><div class="box"><h3>The school’s decision</h3>A registrar records an authorized withdrawal and its private rationale.</div><div class="box"><h3>The investigator’s evidence</h3>Repeated verification activity opens a case for human review.</div></div>
+<footer><span>Synthetic school and awards</span><span>December 2026</span></footer></section>
+<section><header>Product and security model</header><h2>Authenticity and current status answer different questions</h2>
+<div class="steps"><div><b>School</b>Signs an award using Ed25519 JWS.</div><div><b>Graduate</b>Shares the signed file with an employer.</div><div><b>Employer</b>Checks the signature in the browser.</div><div><b>Registry</b>Receives an opaque ID and returns current status.</div></div>
+<p class="lead">An authentic award can be revoked. The browser displays those two outcomes separately.</p><p>Only the private Spring Boot service holds the signing key. PostgreSQL grants restrict the public runtime to the status projection and receipt inserts.</p>
+<footer><span>Java · Spring Boot · PostgreSQL · WebCrypto</span><span>02</span></footer></section>
+<section><header>Registrar and reviewer</header><h2>A revocation has an accountable explanation</h2>
+<table><tr><th>When</th><th>What the system records or reveals</th></tr><tr><td>Registrar confirms</td><td>Reason code, factual rationale, registrar, time and assigned reviewer.</td></tr><tr><td>Transaction commits</td><td>Signed state, audit event and private review item become visible together.</td></tr><tr><td>Reviewer opens the case</td><td>Assignment is enforced and the detail read is audited.</td></tr><tr><td>Employer checks the file</td><td>The result shows REVOKED. The rationale remains private.</td></tr></table>
+<p style="margin-top:19px">Concurrent retries converge on the same decision. A request to change the original explanation returns a conflict.</p>
+<footer><span>Confirmed with concurrent HTTP requests against PostgreSQL</span><span>03</span></footer></section>
+<section><header>Autonomous investigation</header><h2>Five checks can justify a second look</h2>
+<div class="grid"><div class="box"><h3>Trigger and evidence</h3>Five distinct revoked receipt IDs for the same alias in one ten-minute UTC window open one case. Replay preserves the case and its evidence.</div><div class="box warm"><h3>Human interpretation</h3>A reviewer sees the registrar’s decision alongside the independent observation. A benign disposition leaves the credential revoked.</div></div>
+<p class="lead" style="margin-top:25px">An operator can stop the worker mid-run. A persisted generation check prevents an old run from committing after acknowledgment.</p>
+<p>Receipts keep arriving while stopped. Explicit resume processes the backlog.</p><footer><span>Evidence from real browser and API requests</span><span>04</span></footer></section>
+<section><header>Evaluation</header><h2>What the local release checks established</h2>
+<div class="grid"><div class="box"><strong class="figure">13 / 13</strong>Java tests passed, including four PostgreSQL HTTP contracts. Three separate Node verifier tests passed.</div><div class="box"><strong class="figure">2 / 3</strong>Precision and recall on eight labeled synthetic episodes. Two true positives, four true negatives, one false alarm and one miss.</div></div>
+<p style="margin-top:22px">A repeated stale link triggered the false alarm. A burst split across a time-window boundary produced the miss. These fixtures demonstrate rule behavior; institutional performance needs a larger independent evaluation.</p>
+<footer><span>Observed local acceptance · synthetic fixtures</span><span>05</span></footer></section>
+<section><header>Recovery and technical defence</header><h2>A valid signature can outlive the database state it describes</h2>
+<div class="grid"><div class="box"><h3>Recovery drill</h3>A separately retained revocation checkpoint rejected a restored pre-revocation snapshot. A later restore reconciled successfully.</div><div class="box warm"><h3>Limits to defend</h3>The checkpoint covers exported decisions. Browser trust begins at the deployment origin. Token rotation and production retention need operational ownership.</div></div>
+<p style="margin-top:22px">The complete local demo uses separate public, private and worker runtimes. Public hosting, licensing and the owner’s independent acceptance are deferred.</p>
+<footer><span>README includes the demo, test commands, traces and AI-use record</span><span>06</span></footer></section>
+</body></html>

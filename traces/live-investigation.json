@@ -1,0 +1,130 @@
+{
+  "observed_utc": "2026-12-02T20:25:26Z",
+  "runtime": "Chromium, Spring Boot, PostgreSQL 16, separate Compose roles",
+  "actual_browser": [
+    "issued",
+    "VALID",
+    "changed award rejected",
+    "REVOKED",
+    "assigned rationale displayed",
+    "unassigned review denied"
+  ],
+  "case_id": "1bbc98a1-b5b6-4a9b-adc6-107794f6ed78",
+  "rule_version": "revoked-checks-v1",
+  "evidence_at_detection": [
+    "056e7148-b3ba-43d4-8532-71b976543ce6",
+    "35eea33e-4fef-499e-adca-fe9fc7be5f51",
+    "b28b5988-d773-4b58-9d93-fb15333ebd2a",
+    "d1c23a45-2193-4933-a4fc-62d91f492f34",
+    "e75b7b88-1fba-4a04-932d-78198c30d7d0",
+    "ffc44a30-19db-4d62-96ea-e30b19203dd9"
+  ],
+  "disposition": "BENIGN",
+  "stopped_run": {
+    "id": "5002466f-e564-4f42-b49a-875c896280c9",
+    "generation": 7,
+    "stage": "CANCELLED",
+    "reason": "Operator stop acknowledged",
+    "event_count": 1,
+    "case_count": 0,
+    "started_at": "2026-12-02T20:25:22.917+00:00",
+    "finished_at": "2026-12-02T20:25:22.976+00:00"
+  },
+  "generation_at_stop": 8,
+  "completed_runs": [
+    {
+      "id": "10052269-d988-4544-b3e0-17b03c3f4b18",
+      "generation": 9,
+      "stage": "COMPLETED",
+      "reason": "Evidence linked for assigned review",
+      "event_count": 2,
+      "case_count": 1,
+      "started_at": "2026-12-02T20:25:24.933+00:00",
+      "finished_at": "2026-12-02T20:25:25.950+00:00"
+    },
+    {
+      "id": "df9b98b9-4497-4517-8e19-345a6b16a5a1",
+      "generation": 7,
+      "stage": "COMPLETED",
+      "reason": "Evidence linked for assigned review",
+      "event_count": 6,
+      "case_count": 1,
+      "started_at": "2026-12-02T20:25:20.849+00:00",
+      "finished_at": "2026-12-02T20:25:21.903+00:00"
+    },
+    {
+      "id": "72d1398f-5bc6-4129-96a9-34dd5ed4a94f",
+      "generation": 7,
+      "stage": "COMPLETED",
+      "reason": "No qualifying verification pattern",
+      "event_count": 1,
+      "case_count": 0,
+      "started_at": "2026-12-02T20:25:18.441+00:00",
+      "finished_at": "2026-12-02T20:25:19.835+00:00"
+    },
+    {
+      "id": "3a059fb7-b459-4894-9c81-7b302f84b307",
+      "generation": 7,
+      "stage": "COMPLETED",
+      "reason": "No qualifying verification pattern",
+      "event_count": 2,
+      "case_count": 0,
+      "started_at": "2026-12-02T13:40:39.687+00:00",
+      "finished_at": "2026-12-02T13:40:40.732+00:00"
+    }
+  ],
+  "checkpoint_after_resume": {
+    "queued": 0,
+    "quarantined": 0
+  },
+  "cancelled_run_detail": {
+    "receipts": [
+      {
+        "event_id": "d4a6e27c-cc2b-4b7d-b37f-fcf62239664b",
+        "alias": "bca46229-f479-4e13-9da2-773f40863439",
+        "outcome": "REVOKED",
+        "occurred_at": "2026-12-02T20:25:22.231+00:00"
+      }
+    ],
+    "caseIds": [],
+    "run": {
+      "id": "5002466f-e564-4f42-b49a-875c896280c9",
+      "generation": 7,
+      "stage": "CANCELLED",
+      "reason": "Operator stop acknowledged",
+      "event_count": 1,
+      "case_count": 0,
+      "started_at": "2026-12-02T20:25:22.917+00:00",
+      "finished_at": "2026-12-02T20:25:22.976+00:00"
+    }
+  },
+  "case_run": {
+    "receipts": [
+      {
+        "event_id": "d4a6e27c-cc2b-4b7d-b37f-fcf62239664b",
+        "alias": "bca46229-f479-4e13-9da2-773f40863439",
+        "outcome": "REVOKED",
+        "occurred_at": "2026-12-02T20:25:22.231+00:00"
+      },
+      {
+        "event_id": "f1113690-692a-4fb7-82b8-1c32f89cc93f",
+        "alias": "bca46229-f479-4e13-9da2-773f40863439",
+        "outcome": "REVOKED",
+        "occurred_at": "2026-12-02T20:25:23.003+00:00"
+      }
+    ],
+    "caseIds": [
+      "1bbc98a1-b5b6-4a9b-adc6-107794f6ed78"
+    ],
+    "run": {
+      "id": "10052269-d988-4544-b3e0-17b03c3f4b18",
+      "generation": 9,
+      "stage": "COMPLETED",
+      "reason": "Evidence linked for assigned review",
+      "event_count": 2,
+      "case_count": 1,
+      "started_at": "2026-12-02T20:25:24.933+00:00",
+      "finished_at": "2026-12-02T20:25:25.950+00:00"
+    }
+  }
+}

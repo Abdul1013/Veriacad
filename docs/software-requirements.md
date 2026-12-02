@@ -1,0 +1,24 @@
+# Software requirements specification · v2
+
+All records use one synthetic issuer. Credential IDs and detector aliases are separate random UUIDs. The public host receives only trusted public keys and the public database login. The private service authenticates issuer, registrar, operator and two individual reviewers. The scheduled worker has a separate database login and no web listener.
+
+| Requirement | Implemented contract | Check |
+|---|---|---|
+| ISS-01 · issue | Private POST /api/credentials, issuer bearer, UUID Idempotency-Key, JSON recipientReference and award. 201 new or 200 replay, application/jose attachment. Conflicting content returns 409. | LifecycleContract concurrent issuance |
+| SIG-01 · authenticity | Compact JWS, protected alg Ed25519, trusted kid and award+jws or credential-status+jws type. Pin header fields, verify signing input as received. Prior custom files are unsupported. | CredentialSignerTest, Chromium and Node |
+| VER-01 · public status | GET /api/trust-keys returns the configured X.509 public key registry. GET /api/credentials/{id}/verification returns only VALID, REVOKED or UNVERIFIABLE after committing the receipt. Invalid reference syntax returns 400; storage outage returns 503. | Browser privacy, live HTTP, signed-state tests |
+| REV-01 · revocation | Private POST /api/credentials/{id}/revocations, registrar bearer, required code and rationale (8–320 characters); optional reviewer defaults to reviewer-a. Four enumerated codes: ISSUANCE_ERROR, DUPLICATE_AWARD, ELIGIBILITY_WITHDRAWN, AWARD_REPLACED. The UI requires confirmation. Replays converge; changed decision returns 409. | Atomic audit failure, simultaneous requests and review assignment |
+| AUD-01 · lifecycle report | Registrar GET /api/audit, newest 100 lifecycle events. Stores reference, type and time. Private revocation rationale resides in the review item. | SQL bound, HTTP role checks |
+| REVW-01 · review | Private GET /api/reviews lists up to 100 assigned references. GET /api/reviews/{id} returns decision, registrar, time, rationale and linked cases, with bounded evidence previews. It audits successful detail reads. Outside assignment returns 404. POST /api/reviews/cases/{id}/disposition accepts BENIGN or FOLLOW_UP, checks assignment, audits the decision. | Two-reviewer denial and disposition tests |
+| DET-01 · investigation | One case per credential alias, ten-minute UTC bucket and rule version after five distinct revoked receipt IDs. Unique persisted evidence IDs; operator can reconstruct a run without seeing a name or rationale. | DetectorEvaluationTest, live-workflow trace |
+| OPS-01 · control | Operator GET /api/operator/runs lists the last 40 runs, queue and quarantine counts. GET /api/operator/runs/{id} reconstructs the run with its receipts and case IDs. POST /api/operator/stop or /resume returns durable enabled state and generation. New public checks still enqueue while stopped. | Mid-run cancellation, replay and restart drill |
+
+## Nonfunctional acceptance
+
+- Database transactions bind issuance, revocation and review assignment to their respective audit writes. Use a real PostgreSQL database for race and failure acceptance.
+- Responses carry a correlation ID and disable caching. A trust service outage, invalid signature, unsupported file and current status outage have distinct user messages. Suppress stale results after file changes.
+- Restrict runtime logins through database grants. Use separate long random tokens, compare hashed tokens and reject duplicate secrets at startup. Use loopback for private administration; external hosting needs TLS and separately managed credentials.
+- Limit files to 64 KiB and JSON request bodies to 1 KiB. Queue claims take up to 128 events. Worker failures increment attempts with a three-attempt quarantine. Check the generation and the live run under the shared row lock before changes commit.
+- Restore a fresh backup offline and compare it with a separately retained revocation checkpoint before release. Keep owner acceptance and assisted test evidence separately attributable.
+
+File context — specifies contracts for the PRD, controllers, data model, operations and tests. [Implementation design](system-design.md) · [Evidence](evaluation-plan.md)

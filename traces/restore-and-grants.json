@@ -1,0 +1,8 @@
+{
+  "date_utc": "2026-12-02T20:25:30Z",
+  "engine": "16.13",
+  "stale_snapshot": "rejected",
+  "current_snapshot": "reconciled",
+  "forbidden_database_grants_checked": 5,
+  "worker_restart_while_stopped": "durable stop retained; explicit resume succeeded"
+}

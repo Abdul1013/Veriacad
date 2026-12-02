@@ -1,0 +1,41 @@
+{
+  "true_negative" : 4,
+  "precision" : 0.6666666666666666,
+  "false_positive" : 1,
+  "episodes" : [ {
+    "flagged" : false,
+    "expected" : false,
+    "episode" : "quiet register"
+  }, {
+    "flagged" : false,
+    "expected" : false,
+    "episode" : "one routine revoked lookup"
+  }, {
+    "flagged" : true,
+    "expected" : false,
+    "episode" : "reopened stale link repeatedly"
+  }, {
+    "flagged" : false,
+    "expected" : false,
+    "episode" : "replayed receipt"
+  }, {
+    "flagged" : true,
+    "expected" : true,
+    "episode" : "sustained unexplained revoked checks"
+  }, {
+    "flagged" : true,
+    "expected" : true,
+    "episode" : "sustained second burst"
+  }, {
+    "flagged" : false,
+    "expected" : true,
+    "episode" : "burst across fixed window boundary"
+  }, {
+    "flagged" : false,
+    "expected" : false,
+    "episode" : "brief routine checks"
+  } ],
+  "recall" : 0.6666666666666666,
+  "true_positive" : 2,
+  "false_negative" : 1
+}
