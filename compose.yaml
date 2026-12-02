@@ -1,0 +1,61 @@
+name: credential-capstone-v2
+x-runtime: &runtime
+  build: .
+  depends_on:
+    postgres: { condition: service_healthy }
+x-db: &connection
+  DATABASE_URL: jdbc:postgresql://postgres:5432/credentials_v2
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: credentials_v2
+      POSTGRES_PASSWORD: ${ADMIN_DB_PASSWORD:?generate local settings}
+      PUBLIC_DB_PASSWORD: ${PUBLIC_DB_PASSWORD}
+      PRIVATE_DB_PASSWORD: ${PRIVATE_DB_PASSWORD}
+      WORKER_DB_PASSWORD: ${WORKER_DB_PASSWORD}
+    volumes:
+      - db-v2:/var/lib/postgresql/data
+      - ./src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./src/main/resources/investigation.sql:/docker-entrypoint-initdb.d/02-investigation.sql:ro
+      - ./src/main/resources/run-evidence.sql:/docker-entrypoint-initdb.d/02b-run-evidence.sql:ro
+      - ./ops/provision.sh:/docker-entrypoint-initdb.d/03-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -h localhost -d credentials_v2 -U postgres"]
+      interval: 3s
+      timeout: 2s
+      retries: 25
+  public:
+    <<: *runtime
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      <<: *connection
+      SPRING_PROFILES_ACTIVE: public
+      DATABASE_USER: award_public
+      DATABASE_PASSWORD: ${PUBLIC_DB_PASSWORD}
+      CREDENTIAL_TRUSTED_PUBLIC_KEYS: ${CREDENTIAL_TRUSTED_PUBLIC_KEYS}
+  private:
+    <<: *runtime
+    ports: ["127.0.0.1:8081:8080"]
+    environment:
+      <<: *connection
+      SPRING_PROFILES_ACTIVE: private
+      DATABASE_USER: award_private
+      DATABASE_PASSWORD: ${PRIVATE_DB_PASSWORD}
+      CREDENTIAL_PRIVATE_KEY: ${CREDENTIAL_PRIVATE_KEY}
+      CREDENTIAL_KEY_ID: ${CREDENTIAL_KEY_ID}
+      CREDENTIAL_TRUSTED_PUBLIC_KEYS: ${CREDENTIAL_TRUSTED_PUBLIC_KEYS}
+      ISSUER_TOKEN: ${ISSUER_TOKEN}
+      REGISTRAR_TOKEN: ${REGISTRAR_TOKEN}
+      REVIEWER_A_TOKEN: ${REVIEWER_A_TOKEN}
+      REVIEWER_B_TOKEN: ${REVIEWER_B_TOKEN}
+      OPERATOR_TOKEN: ${OPERATOR_TOKEN}
+  worker:
+    <<: *runtime
+    environment:
+      <<: *connection
+      SPRING_PROFILES_ACTIVE: worker
+      DATABASE_USER: award_worker
+      DATABASE_PASSWORD: ${WORKER_DB_PASSWORD}
+volumes:
+  db-v2: {}

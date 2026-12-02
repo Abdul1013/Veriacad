@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.DS_Store
+target/
+*.pem
+*.key
+*.p12
+
+__pycache__/
+*.pyc
+.local/

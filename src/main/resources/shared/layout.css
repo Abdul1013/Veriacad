@@ -1,0 +1,12 @@
+/* Shared interface for public and private pages. Uses local fonts to avoid third-party requests. */
+:root{font:17px/1.55 Inter,system-ui,sans-serif;color:#1e3144;background:#f2f5f5}
+body{margin:0;border-top:7px solid #17605e}
+main{max-width:780px;margin:5vh auto;padding:32px clamp(20px,5vw,64px) 48px;background:white;border:1px solid #ccd9d6;border-radius:8px}
+h1,h2,h3{line-height:1.17;color:#153e42}h1{font-size:clamp(2rem,5vw,3.1rem);letter-spacing:-.045em;margin:.2em 0 .4em}
+h2{margin-top:1.3em}label{display:block;font-weight:620;margin:1rem 0 .3rem}
+input,select,textarea,button{font:inherit;padding:.5rem .7rem;border-radius:5px;border:1px solid #889d9a;max-width:100%;box-sizing:border-box}
+textarea,input[type=password]{width:100%}button{background:#165854;color:white;cursor:pointer;border-color:#165854;margin:.32rem .35rem .32rem 0}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #f4ad43}
+a{color:#16645e}pre,section p,li{overflow-wrap:anywhere}pre{white-space:pre-wrap;font:14px/1.4 ui-monospace,monospace}
+dl{display:grid;grid-template-columns:8em 1fr;gap:.45em;background:#edf5f3;padding:1rem}dl[hidden]{display:none}dd{margin:0}
+dt{font-weight:650;color:#31534f}p[role=status],#authenticity,#current-status{font-weight:600}

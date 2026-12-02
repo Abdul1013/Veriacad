@@ -1,0 +1,10 @@
+[
+ {"episode":"quiet register","review":false,"events":[]},
+ {"episode":"one routine revoked lookup","review":false,"events":[0]},
+ {"episode":"reopened stale link repeatedly","review":false,"events":[0,5,10,15,20]},
+ {"episode":"replayed receipt","review":false,"events":[0,0,0,0,0]},
+ {"episode":"sustained unexplained revoked checks","review":true,"events":[0,10,20,30,40]},
+ {"episode":"sustained second burst","review":true,"events":[60,62,64,66,68,70]},
+ {"episode":"burst across fixed window boundary","review":true,"events":[598,599,600,601,602]},
+ {"episode":"brief routine checks","review":false,"events":[0,5,10,15]}
+]
