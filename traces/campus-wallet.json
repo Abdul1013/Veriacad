@@ -1,0 +1,26 @@
+{
+  "captured_utc": "2026-12-03T20:11:02Z",
+  "institutions": [
+    "NORTH",
+    "COAST",
+    "LAKE"
+  ],
+  "distinct_keys": 3,
+  "wallet_degree_levels": [
+    "BACHELORS",
+    "MASTERS",
+    "PHD"
+  ],
+  "claimed_via": "private Chrome holder UI",
+  "isolated_second_wallet": true,
+  "prior_code_after_rotation": 404,
+  "claimed_code_replay": 404,
+  "foreign_registrar": 404,
+  "holder_using_registrar_route": 403,
+  "issued_replay": 200,
+  "changed_issuance_replay": 409,
+  "refresh_reuse_and_replacement_after_reuse": [
+    401,
+    401
+  ]
+}

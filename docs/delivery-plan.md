@@ -30,3 +30,5 @@ The owner selected a new auditor demonstration for December 7. The local migrati
 | Post 3 · Holder sharing | Purpose, fields, expiry, view cap, certificates, QR, manual entry and approved public reason | Scan a generated certificate, race its final allowed view, revoke its link and separately revoke its degree. |
 | Post 4 · Two-stage investigation | Minimized telemetry, aggregate-only adapter, durable jobs and bounded fallback | 20 labeled cases, provider outage, malformed output and opt-in synthetic live proof, plus stop in flight. |
 | Post 5 · Operations | Rate limits, retention, metrics, redacted logs, PR security checks, load and restore evidence | Record hardware and actual latency/throughput. Owner identifies host and approves publication separately. |
+
+**Campus increment delivered ahead of its scheduled window.** The three-school wallet passed through the local browser. The signed batch endpoint processed a mixed 500-row CSV and a 1,000-row JSON workload. [Results](../traces/campus-wallet.json) · [Cohort run](../traces/campus-cohort.json)

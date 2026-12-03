@@ -10,3 +10,5 @@
 **Owner's defence entry — complete after independently performing the work.** Record the revision, a specific change you made or reviewed, the command you personally ran, its observed output, one limitation you found, and how you would verify the next change. Explain why an authentic file can still be revoked and why a detector case cannot establish misconduct.
 
 File context — credits actual contributions and preserves the distinction between tool-run tests and personal verification.
+
+**Campus extension.** Codex implemented tenant identities, enrollment claims, institution-bound signing and cohort processing. Codex ran the synthetic workflow and database tests. Owner-independent acceptance remains open.

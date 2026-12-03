@@ -6,6 +6,8 @@ FlexiSAF Advanced Backend capstone #5. A school issues a signed award. A graduat
 
 **Local deployment.** PostgreSQL, the public verifier, private administration and autonomous worker run as separate Compose services. Publication and license selection are deferred by the owner.
 
+**Campus extension.** Three synthetic registrars can issue institution-signed credentials individually or in CSV/JSON batches. A graduate can claim enrollments from all three in one wallet. [Campus setup and API](docs/campus-operations.md) · [Browser evidence](traces/campus-wallet.json) · [Cohort evidence](traces/campus-cohort.json)
+
 ## Start with the demonstration
 
 | Artifact | What it shows |

@@ -31,3 +31,5 @@ flowchart LR
 **Deployment.** Compose starts PostgreSQL, private administration, the public verifier and the worker. Fresh volumes receive the v2 bootstrap. A one-shot Flyway service baselines that schema and applies the audited migration to both new and populated volumes. Runtime profiles start after migration succeeds. They have separate grants and cannot run Flyway. The public Render/Neon deployment remains deferred by the owner. A future publisher should provision the database using the versioned release scripts, expose only the public profile, use TLS and verify privileges and a restore before routing traffic.
 
 File context — describes implementation and trade-offs for maintainers. [Decision records](decision-log.md) · [Threats](../SAFETY.md)
+
+**Campus architecture.** A global student owns institution-qualified enrollments. Signed award rows reference those enrollments. Key and tenant checks precede wallet disclosure. Each issuance and batch append shares its originating transaction with the ledger. [Data flow and endpoints](campus-operations.md)

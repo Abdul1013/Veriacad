@@ -34,6 +34,9 @@ abstract class LifecycleContract {
     @DynamicPropertySource
     static void configure(DynamicPropertyRegistry p) throws Exception {
         KeyPair pair=KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
+        p.add("CAMPUS_SESSION_SECRET",()->"ab".repeat(32));
+        p.add("CAMPUS_SIGNING_KEYS",()->"NORTH.v1="+Base64.getEncoder().encodeToString(pair.getPrivate().getEncoded()));
+        p.add("CAMPUS_VERIFY_KEYS",()->"NORTH.v1="+Base64.getEncoder().encodeToString(pair.getPublic().getEncoded()));
         p.add("AUDITOR_TOKEN",()->"private-test-only-auditor-000000000000");
         p.add("ISSUER_TOKEN",()->ISSUER);p.add("REGISTRAR_TOKEN",()->REGISTRAR);
         p.add("OPERATOR_TOKEN",()->OPERATOR);p.add("REVIEWER_A_TOKEN",()->REVIEW_A);p.add("REVIEWER_B_TOKEN",()->REVIEW_B);
@@ -143,7 +146,7 @@ abstract class LifecycleContract {
         assertEquals("{\"status\":\"UNVERIFIABLE\"}",get(path,null).getBody());
     }
 
-    private List<ResponseEntity<String>> concurrently(Callable<ResponseEntity<String>> job) throws Exception {
+    List<ResponseEntity<String>> concurrently(Callable<ResponseEntity<String>> job) throws Exception {
         try(var pool=Executors.newVirtualThreadPerTaskExecutor()) {
             var gate=new CountDownLatch(1);
             var futures=new ArrayList<Future<ResponseEntity<String>>>();

@@ -16,3 +16,5 @@
 **Trace handling.** Export synthetic outcome codes, opaque evidence aliases, control generation, counts and terminal state. Keep private explanations, names and credentials out of traces. Test recordings deliberately show fictional awards through their authorized UI. Re-run after a substantive change and link the resulting artifact to the local revision.
 
 File context — maps the SRS and risk register to the tests, release walkthrough and review evidence.
+
+**Campus evidence.** Run `python3 tests/campus_workflow.py` against Compose for three separate issuers, claim rotation/replay, wallet isolation and refresh-family reuse. The disposable PostgreSQL contract covers concurrent redemption, changed stored grade and bulk replay. [Measured cohort run](../traces/campus-cohort.json)

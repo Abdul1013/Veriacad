@@ -1,0 +1,9 @@
+{
+  "elapsedMilliseconds" : 1708,
+  "csvRows" : 500,
+  "csvFailed" : 2,
+  "jsonRows" : 1000,
+  "under15Seconds" : true,
+  "csvSucceeded" : 498,
+  "conditions" : "One loopback HTTP request, single client, warm Spring Boot JVM, disposable PostgreSQL 16 in Docker, synthetic data"
+}

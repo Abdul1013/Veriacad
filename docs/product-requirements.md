@@ -19,3 +19,5 @@ The release uses a single synthetic school, individual demo-role tokens, Postgre
 **Success measures.** Record end-to-end browser results, database concurrency and rollback results, a stopped and resumed run, false alerts and misses on labeled episodes, and the operator's recovery procedure. A case is evidence to review. Repeated checks can come from one benign visitor. See [evaluation](evaluation-plan.md) and [delivery](delivery-plan.md).
 
 File context — translates the internship brief and owner choices into requirements used by the SRS and acceptance tests.
+
+**Campus milestone.** A graduate can claim educational awards from three schools into one wallet. A registrar can issue a mixed cohort and inspect redacted row errors. [Campus workflow](campus-operations.md)

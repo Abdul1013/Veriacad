@@ -28,3 +28,5 @@ New institution-scoped issuance will preserve v2 verification. The new credentia
 - Restore a fresh backup offline and compare it with a separately retained revocation checkpoint before release. Keep owner acceptance and assisted test evidence separately attributable.
 
 File context — specifies contracts for the PRD, controllers, data model, operations and tests. [Implementation design](system-design.md) · [Evidence](evaluation-plan.md)
+
+**Campus contracts.** Student registration, 15-minute access tokens, single-use refresh rotation, tenant-scoped issuance, enrollment claims, paginated wallet and atomic CSV/JSON batch reports are available on the private listener. [Request formats and failure semantics](campus-operations.md)

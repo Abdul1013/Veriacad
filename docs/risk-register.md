@@ -25,3 +25,5 @@ Likelihood and impact use Low / Medium / High. Residual risk remains after the p
 - Observed evidence is indexed in [the local acceptance record](../traces/acceptance.md). Hosted risk and personal acceptance remain open. Guidance mapping is not a certification claim.
 
 **File context** — Depends on design, trust boundaries and release constraints. Serves sprint reviews, threat review and release decisions.
+
+**Enrollment-code delivery.** A stolen unclaimed code can bind awards to the wrong account. The registrar owns secure delivery and rotation. Codes expire in 24 hours and hashes are stored. Account recovery, institutional identity assurance and production key custody remain open.
