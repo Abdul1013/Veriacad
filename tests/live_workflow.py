@@ -32,7 +32,7 @@ def poll(read,timeout=14):
         time.sleep(.06)
     raise AssertionError("Timed out waiting for workflow milestone")
 
-def workflow(record):
+def workflow(record, auditor=False):
     def ready():
         try:
             return api(PRIVATE,"/issue.html")[0]==200 and api(PUBLIC,"/api/trust-keys")[0]==200
@@ -127,19 +127,27 @@ def workflow(record):
         trace["cancelled_run_detail"]=run_detail(cancelled)
         trace["case_run"]=next(detail for detail in (run_detail(r) for r in monitor()["runs"] if r["case_count"]>0) if found["id"] in detail["caseIds"])
         assert trace["cancelled_run_detail"]["caseIds"]==[]
-        (ROOT/"traces"/"live-investigation.json").write_text(json.dumps(trace,indent=2)+"\n")
-        data_dir=ROOT/"data"/"awards";data_dir.mkdir(exist_ok=True)
-        (data_dir/"revoked-example.jws").write_text(token+"\n");(data_dir/"changed-example.jws").write_text(changed.read_text()+"\n")
-        (data_dir/"example-public-keys.json").write_text(json.dumps(json.loads(api(PUBLIC,"/api/trust-keys")[1]),indent=2)+"\n")
-        fresh=request.Request(PRIVATE+"/api/credentials",method="POST",data=json.dumps({"recipientReference":"GRAD-2026-002","award":"Data Analysis"}).encode(),
-            headers={"Authorization":"Bearer "+settings["ISSUER_TOKEN"],"Idempotency-Key":str(uuid.uuid4()),"Content-Type":"application/json"})
-        with request.urlopen(fresh,timeout=8) as response:(data_dir/"valid-example.jws").write_bytes(response.read()+b"\n")
+        if auditor:
+            (ROOT/"traces"/"audited-investigation.json").write_text(json.dumps(trace,indent=2)+"\n")
+        else:
+            (ROOT/"traces"/"live-investigation.json").write_text(json.dumps(trace,indent=2)+"\n")
+            data_dir=ROOT/"data"/"awards";data_dir.mkdir(exist_ok=True)
+            (data_dir/"revoked-example.jws").write_text(token+"\n");(data_dir/"changed-example.jws").write_text(changed.read_text()+"\n")
+            (data_dir/"example-public-keys.json").write_text(json.dumps(json.loads(api(PUBLIC,"/api/trust-keys")[1]),indent=2)+"\n")
+            fresh=request.Request(PRIVATE+"/api/credentials",method="POST",data=json.dumps({"recipientReference":"GRAD-2026-002","award":"Data Analysis"}).encode(),
+                headers={"Authorization":"Bearer "+settings["ISSUER_TOKEN"],"Idempotency-Key":str(uuid.uuid4()),"Content-Type":"application/json"})
+            with request.urlopen(fresh,timeout=8) as response:(data_dir/"valid-example.jws").write_bytes(response.read()+b"\n")
+        if auditor:
+            from auditor_workflow import exercise_auditor
+            exercise_auditor(page, PRIVATE, reference, found["id"], settings["AUDITOR_TOKEN"], temp, explain)
         video=page.video
         context.close()
-        if record:video.save_as(export/"credential-demo.webm")
+        if record:video.save_as(export/("audited-credential-demo.webm" if auditor else "credential-demo.webm"))
         browser.close()
         print("Browser verified signed and altered awards. Private review, unattended case, stopped run and resumed checkpoint passed.")
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser();parser.add_argument("--record",action="store_true")
-    workflow(parser.parse_args().record)
+    parser.add_argument("--auditor",action="store_true")
+    options=parser.parse_args()
+    workflow(options.record, options.auditor)

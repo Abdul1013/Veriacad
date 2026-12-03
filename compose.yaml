@@ -2,7 +2,7 @@ name: credential-capstone-v2
 x-runtime: &runtime
   build: .
   depends_on:
-    postgres: { condition: service_healthy }
+    migrate: { condition: service_completed_successfully }
 x-db: &connection
   DATABASE_URL: jdbc:postgresql://postgres:5432/credentials_v2
 services:
@@ -25,6 +25,15 @@ services:
       interval: 3s
       timeout: 2s
       retries: 25
+  migrate:
+    build: .
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      <<: *connection
+      SPRING_PROFILES_ACTIVE: migrate
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: ${ADMIN_DB_PASSWORD}
   public:
     <<: *runtime
     ports: ["127.0.0.1:8080:8080"]
@@ -49,6 +58,7 @@ services:
       REGISTRAR_TOKEN: ${REGISTRAR_TOKEN}
       REVIEWER_A_TOKEN: ${REVIEWER_A_TOKEN}
       REVIEWER_B_TOKEN: ${REVIEWER_B_TOKEN}
+      AUDITOR_TOKEN: ${AUDITOR_TOKEN:?run python3 ops/dev_settings.py --extend}
       OPERATOR_TOKEN: ${OPERATOR_TOKEN}
   worker:
     <<: *runtime

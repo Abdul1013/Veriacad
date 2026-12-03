@@ -1,0 +1,16 @@
+{
+  "source": "v2",
+  "quarantined_restore": true,
+  "row_counts_preserved": {
+    "credentials": 8,
+    "review_items": 5,
+    "credential_audit_events": 13,
+    "verification_events": 27,
+    "worker_control": 1,
+    "investigation_cases": 3,
+    "case_evidence": 22,
+    "run_cases": 2,
+    "run_receipts": 10
+  },
+  "forbidden_ledger_grants_checked": 15
+}

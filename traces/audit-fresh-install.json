@@ -1,0 +1,5 @@
+{
+  "database": "fresh PostgreSQL 16 Compose volume",
+  "first_event": "COVERAGE_START|prior_lifecycle_events=0,prior_cases=0,prior_review_actions=0",
+  "migration_version": 3
+}

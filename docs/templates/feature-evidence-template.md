@@ -14,3 +14,5 @@
 **AI assistance and owner's independent verification:** [ ]
 
 **File context** — Inputs: SRS and feature implementation. Consumers: acceptance, demo and reflection.
+
+For revised specifications, record the source edition and page, approved exceptions, tested revision, scenario and residual gap. For audit exports, identify the earliest covered sequence, latest independent checkpoint and outcome of the altered-copy drill.

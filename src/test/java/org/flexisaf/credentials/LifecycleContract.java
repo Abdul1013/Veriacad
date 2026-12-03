@@ -34,6 +34,7 @@ abstract class LifecycleContract {
     @DynamicPropertySource
     static void configure(DynamicPropertyRegistry p) throws Exception {
         KeyPair pair=KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
+        p.add("AUDITOR_TOKEN",()->"private-test-only-auditor-000000000000");
         p.add("ISSUER_TOKEN",()->ISSUER);p.add("REGISTRAR_TOKEN",()->REGISTRAR);
         p.add("OPERATOR_TOKEN",()->OPERATOR);p.add("REVIEWER_A_TOKEN",()->REVIEW_A);p.add("REVIEWER_B_TOKEN",()->REVIEW_B);
         p.add("CREDENTIAL_KEY_ID",()->"school-test");

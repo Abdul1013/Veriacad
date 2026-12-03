@@ -14,3 +14,5 @@ The previous H2-only baseline has been superseded by the v2 release checks. The 
 [Local test report](../../traces/acceptance.md) · [Live trace](../../traces/live-investigation.json) · [Recovery report](../../traces/restore-and-grants.json)
 
 File context — evidence for the release requirements and technical defence.
+
+The December 3 auditor increment adds a separate [proof and recovery record](auditor-proof.md). This page preserves the original v2 observations.

@@ -1,6 +1,6 @@
-# Software requirements specification · v2
+# Software requirements specification · auditor increment
 
-All records use one synthetic issuer. Credential IDs and detector aliases are separate random UUIDs. The public host receives only trusted public keys and the public database login. The private service authenticates issuer, registrar, operator and two individual reviewers. The scheduled worker has a separate database login and no web listener.
+All records use one synthetic issuer. Credential IDs and detector aliases are separate random UUIDs. The public host receives only trusted public keys and the public database login. The private service authenticates issuer, registrar, operator, auditor and two individual reviewers. The scheduled worker has a separate database login and no web listener.
 
 | Requirement | Implemented contract | Check |
 |---|---|---|
@@ -9,9 +9,15 @@ All records use one synthetic issuer. Credential IDs and detector aliases are se
 | VER-01 · public status | GET /api/trust-keys returns the configured X.509 public key registry. GET /api/credentials/{id}/verification returns only VALID, REVOKED or UNVERIFIABLE after committing the receipt. Invalid reference syntax returns 400; storage outage returns 503. | Browser privacy, live HTTP, signed-state tests |
 | REV-01 · revocation | Private POST /api/credentials/{id}/revocations, registrar bearer, required code and rationale (8–320 characters); optional reviewer defaults to reviewer-a. Four enumerated codes: ISSUANCE_ERROR, DUPLICATE_AWARD, ELIGIBILITY_WITHDRAWN, AWARD_REPLACED. The UI requires confirmation. Replays converge; changed decision returns 409. | Atomic audit failure, simultaneous requests and review assignment |
 | AUD-01 · lifecycle report | Registrar GET /api/audit, newest 100 lifecycle events. Stores reference, type and time. Private revocation rationale resides in the review item. | SQL bound, HTTP role checks |
+| AUD-02 · ordered proof | Private GET /api/auditor/chain/verify returns verified, sequence, hash, firstFailure and reason. Invalid or missing auditor authentication returns 401. Missing coverage start is an integrity failure. | PostgreSQL migration and tamper contract |
+| AUD-03 · export | Private GET /api/auditor/events/export accepts json (default) or csv. Both responses carry proof head and verification headers. An unknown format returns 400. The snapshot limit is 50,000 rows (413 on overflow). | Browser downloads and independent Python verification |
 | REVW-01 · review | Private GET /api/reviews lists up to 100 assigned references. GET /api/reviews/{id} returns decision, registrar, time, rationale and linked cases, with bounded evidence previews. It audits successful detail reads. Outside assignment returns 404. POST /api/reviews/cases/{id}/disposition accepts BENIGN or FOLLOW_UP, checks assignment, audits the decision. | Two-reviewer denial and disposition tests |
 | DET-01 · investigation | One case per credential alias, ten-minute UTC bucket and rule version after five distinct revoked receipt IDs. Unique persisted evidence IDs; operator can reconstruct a run without seeing a name or rationale. | DetectorEvaluationTest, live-workflow trace |
 | OPS-01 · control | Operator GET /api/operator/runs lists the last 40 runs, queue and quarantine counts. GET /api/operator/runs/{id} reconstructs the run with its receipts and case IDs. POST /api/operator/stop or /resume returns durable enabled state and generation. New public checks still enqueue while stopped. | Mid-run cancellation, replay and restart drill |
+
+## Reconciled target contracts
+
+New institution-scoped issuance will preserve v2 verification. The new credential format must bind canonical claims to a trusted issuer key and suppress all disclosures on integrity failure. A holder must authorize each scoped share. A withdrawn share returns the same 404 as an invalid, expired or exhausted one. An active scoped share of a revoked degree may show the approved reason code, statement and time. Private notes remain assigned-reviewer data. The [traceability matrix](requirements-matrix.md) defines the remaining stories, performance targets and owner-approved privacy exception.
 
 ## Nonfunctional acceptance
 

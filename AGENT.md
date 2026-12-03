@@ -19,6 +19,10 @@ Ask the owner when a choice changes privacy, authorization, lifecycle behavior o
 9. Review dependencies, privileges and configuration when changed. Use versioned schema and policy changes.
 10. Test through the normal API/worker path, including a positive flow, failure, empty state and permission boundary. Preserve failed attempts and corrective evidence.
 
+## Schema and evidence changes
+
+Every new state-changing feature must name the redacted event, actor, institution and entity it records. Add its transactional audit trigger and test rollback on failure. Keep historical migrations stable after deployment. Rehearse upgrades on quarantined data. Reconcile the PRD/SRS matrix, release evidence and recorded proof limits before updating capability claims. The auditor role has read-only API authority.
+
 ## Autonomous worker authority
 
 An autonomous component must expose its current step and reason, emit an allowlisted redacted trace, and have an authorized durable stop control. Test queued and in-flight work, late results, restart while stopped and explicit resume. Enforce effects in the database/code path, not through prompt text. A detector case is a review lead, never an automatic finding or revocation.

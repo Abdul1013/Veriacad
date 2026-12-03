@@ -1,0 +1,20 @@
+{
+  "captured_utc": "2026-12-03T04:43:43Z",
+  "verified_head": {
+    "sequence": 36,
+    "hash": "44bd08cfb3ffdecac0cdae05643a843db335d9da93c962c9f062450289cfffed"
+  },
+  "observed_lifecycle": [
+    "CASE_OPENED",
+    "DISPOSITION_BENIGN",
+    "ISSUED",
+    "REVOKED"
+  ],
+  "formats_checked": [
+    "json",
+    "csv"
+  ],
+  "changed_export": "chain mismatch at sequence 2",
+  "truncated_export": "missing history from sequence 36",
+  "checkpoint_custody": "Temporary separate file during the drill; no external WORM custody"
+}

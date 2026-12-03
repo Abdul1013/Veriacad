@@ -13,18 +13,20 @@ import org.springframework.stereotype.Component;
 @org.springframework.context.annotation.Profile("private")
 @Component
 class IssuerAccess {
-    enum Role { ISSUER, REGISTRAR, OPERATOR, REVIEWER_A, REVIEWER_B }
+    enum Role { ISSUER, REGISTRAR, AUDITOR, OPERATOR, REVIEWER_A, REVIEWER_B }
 
     private final Map<Role, byte[]> tokenDigests = new EnumMap<>(Role.class);
 
     IssuerAccess(@Value("${ISSUER_TOKEN}") String issuerToken,
                  @Value("${REGISTRAR_TOKEN}") String registrarToken,
+                 @Value("${AUDITOR_TOKEN}") String auditorToken,
                  @Value("${OPERATOR_TOKEN}") String operatorToken,
                  @Value("${REVIEWER_A_TOKEN}") String reviewerA, @Value("${REVIEWER_B_TOKEN}") String reviewerB) {
-        if (java.util.Set.of(issuerToken,registrarToken,operatorToken,reviewerA,reviewerB).size()!=5)
+        if (java.util.Set.of(issuerToken,registrarToken,operatorToken,reviewerA,reviewerB,auditorToken).size()!=6)
             throw new IllegalArgumentException("Role credentials must be distinct.");
         tokenDigests.put(Role.REVIEWER_A,configuredDigest(reviewerA));
         tokenDigests.put(Role.REVIEWER_B,configuredDigest(reviewerB));
+        tokenDigests.put(Role.AUDITOR, configuredDigest(auditorToken));
         tokenDigests.put(Role.ISSUER, configuredDigest(issuerToken));
         tokenDigests.put(Role.REGISTRAR, configuredDigest(registrarToken));
         tokenDigests.put(Role.OPERATOR, configuredDigest(operatorToken));
@@ -39,6 +41,10 @@ class IssuerAccess {
 
     void requireIssuer(String authorization) {
         requireRole(authorization, Role.ISSUER);
+    }
+
+    void requireAuditor(String authorization) {
+        requireRole(authorization, Role.AUDITOR);
     }
 
     void requireRegistrar(String authorization) {

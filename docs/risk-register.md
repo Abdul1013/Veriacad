@@ -14,6 +14,9 @@ Likelihood and impact use Low / Medium / High. Residual risk remains after the p
 | Worker privilege permits credential mutation | L/H; grants too broad | DBA/security owner | Separate DB role and denied issue/revoke tests under worker credentials | Disable worker credentials and rotate grants | L |
 | Free-tier cold start/quota or missed schedule | H/M; hosted service not ready by Dec 5 | Owner | Early deployment check; reserve Dec 5–6; keep Compose reproduction | Submit verified local demo and disclose host deferral | M |
 | Audit records mutable by DB administrator | M/H; privileged DBA alters rows | Owner | Limit claim to runtime-role guarantees; separate retained revocation record where feasible | Disclose trust boundary; do not claim tamper-proof ledger | M |
+| Co-located checkpoint rewritten or tail lost | M/H; export shrinks or prior head differs | Auditor | Compare the prefix against a checkpoint held independently; record capture time and custody | Quarantine restored data pending investigation | M |
+| Serializing appends slows a busy cohort | M/M; rising commit wait or export limit | Developer/operator | Test concurrent append and bound snapshots; benchmark real batches before enabling bulk | Keep batch processing bounded and schedule partition design review | M |
+| New sharing or network signals reveal learner data | M/H; private field enters share, log or provider DTO | Product/security owner | Separate approved public statement from reviewer notes; minimize signals at trusted ingress; validate aggregate provider contract | Disable affected feature and investigate | M |
 
 ## Guidance mapping
 

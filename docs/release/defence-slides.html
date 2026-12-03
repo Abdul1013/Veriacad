@@ -34,11 +34,15 @@ small{font-size:16px}strong{color:#0c4742}.steps{display:grid;grid-template-colu
 <p class="lead" style="margin-top:25px">An operator can stop the worker mid-run. A persisted generation check prevents an old run from committing after acknowledgment.</p>
 <p>Receipts keep arriving while stopped. Explicit resume processes the backlog.</p><footer><span>Evidence from real browser and API requests</span><span>04</span></footer></section>
 <section><header>Evaluation</header><h2>What the local release checks established</h2>
-<div class="grid"><div class="box"><strong class="figure">13 / 13</strong>Java tests passed, including four PostgreSQL HTTP contracts. Three separate Node verifier tests passed.</div><div class="box"><strong class="figure">2 / 3</strong>Precision and recall on eight labeled synthetic episodes. Two true positives, four true negatives, one false alarm and one miss.</div></div>
+<div class="grid"><div class="box"><strong class="figure">15 / 15</strong>Java tests passed, including six PostgreSQL HTTP contracts. Three separate Node verifier tests passed.</div><div class="box"><strong class="figure">2 / 3</strong>Precision and recall on eight labeled synthetic episodes. Two true positives, four true negatives, one false alarm and one miss.</div></div>
 <p style="margin-top:22px">A repeated stale link triggered the false alarm. A burst split across a time-window boundary produced the miss. These fixtures demonstrate rule behavior; institutional performance needs a larger independent evaluation.</p>
 <footer><span>Observed local acceptance · synthetic fixtures</span><span>05</span></footer></section>
 <section><header>Recovery and technical defence</header><h2>A valid signature can outlive the database state it describes</h2>
 <div class="grid"><div class="box"><h3>Recovery drill</h3>A separately retained revocation checkpoint rejected a restored pre-revocation snapshot. A later restore reconciled successfully.</div><div class="box warm"><h3>Limits to defend</h3>The checkpoint covers exported decisions. Browser trust begins at the deployment origin. Token rotation and production retention need operational ownership.</div></div>
 <p style="margin-top:22px">The complete local demo uses separate public, private and worker runtimes. Public hosting, licensing and the owner’s independent acceptance are deferred.</p>
 <footer><span>README includes the demo, test commands, traces and AI-use record</span><span>06</span></footer></section>
+<section><header>Auditor integrity proof</header><h2>Can an auditor detect a changed decision history?</h2>
+<div class="grid"><div class="box"><h3>Follow a real case</h3>Issuance, revocation, worker case creation and reviewer disposition enter a SHA-256 chain in their original transactions.</div><div class="box warm"><h3>Check it independently</h3>Download a redacted export. Recompute its history offline and compare with a previously retained checkpoint.</div></div>
+<p class="lead" style="margin-top:24px">An edited actor breaks the digest at its sequence. A removed tail is detectable through the last independently trusted checkpoint.</p>
+<footer><span>Coverage starts at the populated v2 migration boundary</span><span>07</span></footer></section>
 </body></html>

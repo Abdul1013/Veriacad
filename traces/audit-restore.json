@@ -1,0 +1,21 @@
+{
+  "source": "already migrated",
+  "quarantined_restore": true,
+  "row_counts_preserved": {
+    "credentials": 9,
+    "review_items": 6,
+    "credential_audit_events": 15,
+    "verification_events": 36,
+    "worker_control": 1,
+    "investigation_cases": 4,
+    "case_evidence": 30,
+    "run_cases": 4,
+    "run_receipts": 20
+  },
+  "forbidden_ledger_grants_checked": 15,
+  "retained_head_verified": {
+    "sequence": 36,
+    "hash": "44bd08cfb3ffdecac0cdae05643a843db335d9da93c962c9f062450289cfffed"
+  },
+  "altered_restore": "chain mismatch at sequence 1"
+}

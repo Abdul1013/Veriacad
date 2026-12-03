@@ -9,6 +9,8 @@
 | What happens after a crash or a stale restore? | Run python3 tests/restore_and_permissions.py. It restores snapshots into new quarantined databases, rejects the pre-revocation copy against a separate checkpoint and verifies the later copy. It checks DB grants and restarts the worker while stopped. |
 | Does the detector identify every meaningful case? | DetectorEvaluationTest evaluates eight fixed synthetic episodes with predefined expected review outcomes. One benign repeated visit raises a case; one suspicious burst is split across windows. Report the complete confusion matrix and denominators. |
 
+**Auditor acceptance.** Use the PostgreSQL upgrade contract, `python3 tests/migration_restore.py`, and `python3 tests/live_workflow.py --auditor`. Verify JSON and CSV independently. Preserve an earlier head, change a copy of an actor and shorten a second copy. Record the first failing sequence in each case. Role checks, history preservation and atomic rollback are release gates. [Reproduction procedure](feature-evidence/auditor-proof.md)
+
 **Limits.** The eight labels were authored for the capstone. They show behavior on explicit examples. They are insufficient for an institutional accuracy claim. The owner has not yet run a blinded investigator timing comparison or signed off on usefulness. Keep evidence of false alarms in the defence.
 
 **Trace handling.** Export synthetic outcome codes, opaque evidence aliases, control generation, counts and terminal state. Keep private explanations, names and credentials out of traces. Test recordings deliberately show fictional awards through their authorized UI. Re-run after a substantive change and link the resulting artifact to the local revision.

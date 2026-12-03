@@ -15,6 +15,8 @@ Copy this brief into the next project. Fill in the project record during ideatio
 | Operation and delivery | [Local and hosted choices, budget, deadline source, owner, submission formats and evidence location] |
 | Open choices | [Question, owner, downstream decision affected and decision date when answered] |
 
+For a revised specification, record the source edition, requirement ID, exact user story, current implementation, evidence, approved exception, owner and next release gate. For migration and audit proofs, identify the first covered event and custody of independent checkpoints. Demonstrate alteration, rollback and recovery on isolated data.
+
 ## From idea to evidence
 
 | Stage | Work product and review question |
