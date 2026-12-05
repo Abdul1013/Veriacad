@@ -4,7 +4,9 @@ let timer;
 async function request(action){
   const response=await fetch("/api/operator/"+action,{method:action==="runs"?"GET":"POST",cache:"no-store",
     headers:{Authorization:"Bearer "+document.querySelector("#token").value}});
-  if(!response.ok)throw Error("Operator service unavailable or access denied.");
+  if(response.status===401)throw Error("Unauthorized. Paste the OPERATOR_TOKEN value from local .env; registrar passwords are different.");
+  if(response.status===403)throw Error("The supplied account does not have operator permission.");
+  if(!response.ok)throw Error("Operator service unavailable ("+response.status+").");
   return response.json();
 }
 async function refresh(){try{monitor.textContent=JSON.stringify(await request("runs"),null,2);}

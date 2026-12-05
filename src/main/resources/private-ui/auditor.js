@@ -10,7 +10,9 @@ async function auditRequest(format) {
     try {
         const url = format ? "/api/auditor/events/export?format=" + format : "/api/auditor/chain/verify";
         const response = await fetch(url, {headers: {Authorization: "Bearer " + token.value}, cache: "no-store"});
-        if (!response.ok) throw new Error(response.status === 401 ? "Auditor credential required." : "Audit history is unavailable.");
+        if (response.status === 401) throw new Error("Unauthorized. Use the AUDITOR_TOKEN value from local .env; operator and registrar tokens are different.");
+        if (response.status === 403) throw new Error("The supplied credential does not have auditor permission.");
+        if (!response.ok) throw new Error("Audit history is unavailable ("+response.status+").");
         if (format) {
             const download = document.createElement("a");
             download.href = URL.createObjectURL(await response.blob());

@@ -25,6 +25,10 @@ async function loadAwards(append = false) {
     for (const award of data.awards) {
         const item = document.createElement("li");
         item.textContent = [award.institution, award.degreeLevel, award.fieldOfStudy, award.awardDate].join(" · ");
+        const select = document.createElement("button");
+        select.textContent = "Share or download";
+        select.onclick = handle(() => selectAward(award));
+        item.append(" ",select);
         list.appendChild(item);
     }
     if (!list.children.length) list.textContent = "No awards claimed yet.";
