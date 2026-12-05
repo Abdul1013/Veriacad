@@ -11,16 +11,18 @@ import org.springframework.stereotype.Component;
 
 /** Binds canonical campus claims to an institution-specific trusted Ed25519 key. */
 @Component
-@Profile("private")
+@Profile({"private","public"})
 class CampusSignatures {
     private static final ObjectMapper JSON=new ObjectMapper();
     private final Map<String,PrivateKey> signing=new HashMap<>();
     private final Map<String,PublicKey> verification=new HashMap<>();
-    CampusSignatures(@Value("${CAMPUS_SIGNING_KEYS}") String secrets,
+    CampusSignatures(org.springframework.core.env.Environment environment,@Value("${CAMPUS_SIGNING_KEYS:}") String secrets,
                      @Value("${CAMPUS_VERIFY_KEYS}") String publicKeys) throws GeneralSecurityException {
         var factory=KeyFactory.getInstance("Ed25519");
         for(var entry:registry(publicKeys).entrySet())
             verification.put(entry.getKey(),factory.generatePublic(new X509EncodedKeySpec(entry.getValue())));
+        if (environment.matchesProfiles("private") != !secrets.isBlank()) throw new IllegalStateException("Campus signing keys belong on the private listener");
+        if (secrets.isBlank()) return;
         for(var entry:registry(secrets).entrySet()) {
             signing.put(entry.getKey(),factory.generatePrivate(new PKCS8EncodedKeySpec(entry.getValue())));
             var sample=Map.of("startup","check");
@@ -41,6 +43,11 @@ class CampusSignatures {
     static byte[] canonical(Map<String,String> claims) {
         try { return new JsonCanonicalizer(JSON.writeValueAsString(claims)).getEncodedUTF8(); }
         catch (java.io.IOException failure) { throw CredentialFailure.invalidRequest(); }
+    }
+    String activeKey(String institution) {
+        return signing.keySet().stream().filter(id->id.startsWith(institution+".v"))
+            .max(Comparator.comparingInt(id->Integer.parseInt(id.substring(id.lastIndexOf(".v")+2))))
+            .orElseThrow(()->new IllegalStateException("No active campus signing key is configured."));
     }
     String sign(String keyId,Map<String,String> claims) {
         try {

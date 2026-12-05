@@ -16,11 +16,12 @@ class CampusWallet {
     record Issued(UUID id,boolean created) {}
     private final JdbcTemplate jdbc;
     private final CampusSignatures keys;
-    CampusWallet(JdbcTemplate jdbc,CampusSignatures keys) {this.jdbc=jdbc; this.keys=keys;}
+    private final CampusState state;
+    CampusWallet(JdbcTemplate jdbc,CampusSignatures keys,CampusState state) {this.jdbc=jdbc; this.keys=keys;this.state=state;}
 
     @Transactional
     public Issued issue(CampusIdentity registrar,CampusAward input,UUID retryKey) {
-        String institution=registrar.institution(), keyId=institution+".v1";
+        String institution=registrar.institution(), keyId=keys.activeKey(institution);
         String digest=CampusTokens.digest(new String(CampusSignatures.canonical(input.claims(retryKey,institution,keyId)),StandardCharsets.UTF_8));
         UUID id=UUID.randomUUID();
         var claims=input.claims(id,institution,keyId);
@@ -34,7 +35,10 @@ class CampusWallet {
             ON CONFLICT(institution,request_key) DO NOTHING
             """,id,institution,registrar.id(),retryKey,digest,input.degreeLevel(),input.fieldOfStudy(),
             LocalDate.parse(input.awardDate()),input.studentName(),input.enrollmentReference(),input.grade(),keys.sign(keyId,claims),keyId);
-        if (rows==1) return new Issued(id,true);
+        if (rows==1) {
+            state.active(id,keyId);
+            return new Issued(id,true);
+        }
         return jdbc.queryForObject("SELECT * FROM campus_awards WHERE institution=? AND request_key=?",(r,n)->{
             if (!digest.equals(r.getString("request_hash"))) throw new CredentialFailure(HttpStatus.CONFLICT,"idempotency_conflict");
             CampusAward.verified(r,keys);
