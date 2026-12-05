@@ -1,7 +1,9 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>Issue an award</title>
 <link rel="stylesheet" href="/layout.css">
-<main><h1>Issue an award</h1>
-<form id="form"><label>Issuer token <input id="token" type="password" required autocomplete="off"></label>
+<main><p><a href="/">Credential administration</a></p><h1>Legacy v2 issuer demo</h1>
+<p>This form uses the legacy <code>ISSUER_TOKEN</code> from local <code>.env</code>. It is separate from campus registrar email/password and awards created here cannot be claimed through Graduate wallet.</p>
+<p>For university issuance followed by student claim and employer sharing, use <a href="/campus-registrar.html">University registrar</a>.</p>
+<form id="form"><label>Legacy issuer token <input id="token" type="password" required autocomplete="off"></label>
 <label>Graduate <select id="recipient"><option value="GRAD-2026-001">Synthetic graduate 001</option><option value="GRAD-2026-002">Synthetic graduate 002</option></select></label>
 <label>Award <select id="award"><option>Backend Engineering</option><option>Cybersecurity Fundamentals</option><option>Data Analysis</option></select></label>
 <button>Issue and download</button></form><p id="result" role="status"></p></main><script src="/issue.js"></script></html>

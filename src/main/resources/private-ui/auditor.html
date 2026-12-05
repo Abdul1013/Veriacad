@@ -1,7 +1,8 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Audit history</title><link rel="stylesheet" href="/layout.css"><main>
 <a href="/">Credential administration</a><h1>Audit history</h1>
-<label>Auditor credential <input id="token" type="password" autocomplete="off"></label>
+<p>Proof and exports use the separate <code>AUDITOR_TOKEN</code> from local <code>.env</code>. Operator and campus registrar credentials are different. Paste only the value after <code>=</code>.</p>
+<label>Auditor token <input id="token" type="password" autocomplete="off"></label>
 <button id="verify">Verify history</button>
 <p id="summary" role="status">Enter your auditor credential to check the history.</p>
 <button data-format="json">Download JSON</button> <button data-format="csv">Download CSV</button>

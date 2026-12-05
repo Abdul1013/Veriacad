@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Registrar issue-and-claim-code UI; depends on layout.css and campus-registrar.js, served by the private listener. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>University registrar · campus awards</title><link rel="stylesheet" href="/layout.css"></head>
+<body><main><p><a href="/">Credential administration</a></p>
+<h1>University registrar</h1>
+<p>Issue a synthetic school award, then give the graduate the one-time claim code through a trusted channel.</p>
+<form id="login"><label>Registrar email <input id="email" type="email" autocomplete="username" required></label>
+<label>Registrar password <input id="password" type="password" autocomplete="current-password" required></label>
+<p>Use the matching email and password from local <code>.env</code>; paste only the value after <code>=</code>, without the variable name.</p>
+<ul><li><code>north@registrar.example</code> → <code>CAMPUS_NORTH_PASSWORD</code></li>
+<li><code>coast@registrar.example</code> → <code>CAMPUS_COAST_PASSWORD</code></li>
+<li><code>lake@registrar.example</code> → <code>CAMPUS_LAKE_PASSWORD</code></li></ul>
+<button>Sign in</button></form>
+<section id="workspace" hidden><p id="identity"></p><form id="award">
+<label>Degree level <select id="degree" required><option value="BACHELORS">Bachelor's</option><option value="MASTERS">Master's</option><option value="PHD">PhD</option><option value="DIPLOMA">Diploma</option><option value="POSTGRAD_CERTIFICATE">Postgraduate certificate</option></select></label>
+<label>Field of study <input id="field" maxlength="120" required></label>
+<label>Award date <input id="date" type="date" required></label>
+<label>Graduate name <input id="student" maxlength="120" required></label>
+<label>Institution enrollment reference <input id="enrollment" maxlength="48" required></label>
+<label>Grade (optional) <input id="grade" maxlength="12"></label>
+<button id="issue">Issue award</button></form>
+<section id="issued" hidden><h2>Award issued</h2><p>Award ID: <code id="award-id"></code></p>
+<p>Send this claim code to the intended graduate through a trusted channel. It expires in 24 hours and can be used once.</p>
+<label>One-time claim code <input id="claim-code" readonly autocomplete="off"></label>
+<button id="rotate" type="button">Generate a replacement code</button></section>
+<button id="logout" type="button">Sign out</button></section>
+<p id="status" role="status" aria-live="polite"></p></main><script src="/campus-registrar.js" defer></script></body></html>
