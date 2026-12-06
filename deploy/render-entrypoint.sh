@@ -1,6 +1,10 @@
 #!/bin/sh
 set -eu
 
+mode=${1:-unset}
+trap 'exit_code=$?; if [ "$exit_code" -ne 0 ]; then echo "Render entrypoint failed (mode=$mode, exit=$exit_code)." >&2; fi' EXIT
+echo "Render entrypoint started (mode=$mode)."
+
 database_url=${DATABASE_URL:?Render Postgres connection string is required}
 without_scheme=${database_url#*://}
 authority=${without_scheme%%/*}
@@ -24,6 +28,7 @@ wait_for_schema() {
     sleep 2
     attempts=$((attempts + 1))
   done
+  echo "Database schema is ready."
 }
 
 bootstrap_base_schema() {
@@ -51,6 +56,7 @@ bootstrap_base_schema() {
 
 case "${1:-}" in
   migrate)
+    echo "Preparing database migration."
     for name in PUBLIC_DB_PASSWORD PRIVATE_DB_PASSWORD WORKER_DB_PASSWORD \
         CAMPUS_NORTH_PASSWORD CAMPUS_COAST_PASSWORD CAMPUS_LAKE_PASSWORD; do
       if ! printenv "$name" | grep -q .; then
@@ -86,6 +92,7 @@ case "${1:-}" in
       unset PUBLIC_DB_PASSWORD WORKER_DB_PASSWORD MIGRATOR_DB_PASSWORD
     fi
     unset DATABASE_URL MIGRATOR_DB_USER
+    echo "Launching Spring Boot profile: $profile."
     exec java -jar /app/service.jar
     ;;
   *)
