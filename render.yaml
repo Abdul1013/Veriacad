@@ -43,7 +43,7 @@ services:
         fromService:
           type: web
           name: vericred-admin
-          envVar: PRIVATE_DB_PASSWORD
+          envVarKey: PRIVATE_DB_PASSWORD
       - key: PRIVATE_DB_PASSWORD
         generateValue: true
       - key: PUBLIC_DB_PASSWORD
@@ -86,7 +86,7 @@ services:
         fromService:
           type: web
           name: vericred-public
-          envVar: RENDER_EXTERNAL_HOSTNAME
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
       - key: SPRING_PROFILES_ACTIVE
         value: private
 
@@ -110,22 +110,22 @@ services:
         fromService:
           type: web
           name: vericred-admin
-          envVar: PUBLIC_DB_PASSWORD
+          envVarKey: PUBLIC_DB_PASSWORD
       - key: CAMPUS_VERIFY_KEYS
         fromService:
           type: web
           name: vericred-admin
-          envVar: CAMPUS_VERIFY_KEYS
+          envVarKey: CAMPUS_VERIFY_KEYS
       - key: CREDENTIAL_KEY_ID
         fromService:
           type: web
           name: vericred-admin
-          envVar: CREDENTIAL_KEY_ID
+          envVarKey: CREDENTIAL_KEY_ID
       - key: CREDENTIAL_TRUSTED_PUBLIC_KEYS
         fromService:
           type: web
           name: vericred-admin
-          envVar: CREDENTIAL_TRUSTED_PUBLIC_KEYS
+          envVarKey: CREDENTIAL_TRUSTED_PUBLIC_KEYS
       - key: SPRING_PROFILES_ACTIVE
         value: public
 
@@ -149,6 +149,6 @@ services:
         fromService:
           type: web
           name: vericred-admin
-          envVar: WORKER_DB_PASSWORD
+          envVarKey: WORKER_DB_PASSWORD
       - key: SPRING_PROFILES_ACTIVE
         value: worker
