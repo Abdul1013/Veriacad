@@ -14,8 +14,8 @@
   },
   "forbidden_ledger_grants_checked": 15,
   "retained_head_verified": {
-    "sequence": 36,
-    "hash": "44bd08cfb3ffdecac0cdae05643a843db335d9da93c962c9f062450289cfffed"
+    "sequence": 72,
+    "hash": "ae32bc7c0976e8b26ce7e53866a54927bb8151edff11df7c99bd194cbe505474"
   },
   "altered_restore": "chain mismatch at sequence 1"
 }

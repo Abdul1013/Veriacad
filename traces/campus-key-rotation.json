@@ -1,0 +1,25 @@
+{
+  "eventDate": "2026-12-05",
+  "scope": "local synthetic Compose demo",
+  "reason": "Two local campus signing keypairs were exposed in a shell error during credential troubleshooting.",
+  "institutionsRotated": [
+    {
+      "institution": "COAST",
+      "retiredVersion": "COAST.v1",
+      "activeVersion": "COAST.v2",
+      "retiredPrivateKeyRemovedFromLocalConfig": true,
+      "retiredPublicKeyRetainedForVerification": true
+    },
+    {
+      "institution": "LAKE",
+      "retiredVersion": "LAKE.v1",
+      "activeVersion": "LAKE.v2",
+      "retiredPrivateKeyRemovedFromLocalConfig": true,
+      "retiredPublicKeyRetainedForVerification": true
+    }
+  ],
+  "northInstitutionUnchanged": true,
+  "registrarPasswordsUnchanged": true,
+  "secretValuesRecorded": false,
+  "verificationNote": "Compose image build succeeded. Private, public, worker and migration services restarted; the private startup check validated each configured private/public pair."
+}

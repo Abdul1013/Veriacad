@@ -1,0 +1,23 @@
+{
+  "acceptanceDate": "2026-12-04",
+  "command": "JAVA_HOME=\"$(/usr/libexec/java_home)\" sh ops/test-postgres.sh -o",
+  "completedSequentialRequests": 100,
+  "composeDatabaseFlywayVersion": 7,
+  "composePostgresHealthy": true,
+  "javaTestErrors": 0,
+  "javaTestFailures": 0,
+  "javaTestSkipped": 0,
+  "javaTestsPassed": 18,
+  "manualReasonVisible": false,
+  "otherFinalViewResponses": 404,
+  "privateNotesVisibleOnlyToAssignee": true,
+  "privateTrustKeysRouteHttpStatus": 404,
+  "publicAuditorRouteHttpStatus": 404,
+  "publicTrustKeysHttpStatus": 200,
+  "qrDecodedFromRenderedPdf": true,
+  "scopedReasonVisible": true,
+  "simultaneousFinalViewSuccesses": 1,
+  "storedClaimChange": 409,
+  "warmLoopbackP95Milliseconds": 6.265459,
+  "withdrawnLink": 404
+}
