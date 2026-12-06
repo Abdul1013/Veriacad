@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-mode=${1:-unset}
+mode=${1:-${SERVICE_PROFILE:-unset}}
 trap 'exit_code=$?; if [ "$exit_code" -ne 0 ]; then echo "Render entrypoint failed (mode=$mode, exit=$exit_code)." >&2; fi' EXIT
 echo "Render entrypoint started (mode=$mode)."
 
@@ -54,7 +54,7 @@ bootstrap_base_schema() {
   fi
 }
 
-case "${1:-}" in
+case "$mode" in
   migrate)
     echo "Preparing database migration."
     for name in PUBLIC_DB_PASSWORD PRIVATE_DB_PASSWORD WORKER_DB_PASSWORD \
@@ -78,7 +78,7 @@ case "${1:-}" in
     ;;
   public|private|worker)
     wait_for_schema
-    profile=$1
+    profile=$mode
     export SPRING_DATASOURCE_URL="$jdbc_url"
     export SPRING_PROFILES_ACTIVE="$profile"
     if [ "$profile" = private ]; then

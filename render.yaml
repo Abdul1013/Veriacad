@@ -17,7 +17,6 @@ services:
     plan: 0.5c-512mb
     region: frankfurt
     dockerfilePath: ./Dockerfile.render
-    dockerCommand: private
     preDeployCommand: /app/render-entrypoint.sh migrate
     autoDeployTrigger: checksPass
     healthCheckPath: /
@@ -89,6 +88,8 @@ services:
           envVarKey: RENDER_EXTERNAL_HOSTNAME
       - key: SPRING_PROFILES_ACTIVE
         value: private
+      - key: SERVICE_PROFILE
+        value: private
 
   - type: web
     name: vericred-public
@@ -96,7 +97,6 @@ services:
     plan: free
     region: frankfurt
     dockerfilePath: ./Dockerfile.render
-    dockerCommand: public
     autoDeployTrigger: checksPass
     healthCheckPath: /api/trust-keys
     envVars:
@@ -128,6 +128,8 @@ services:
           envVarKey: CREDENTIAL_TRUSTED_PUBLIC_KEYS
       - key: SPRING_PROFILES_ACTIVE
         value: public
+      - key: SERVICE_PROFILE
+        value: public
 
   - type: worker
     name: vericred-investigator
@@ -135,7 +137,6 @@ services:
     plan: 0.5c-512mb
     region: frankfurt
     dockerfilePath: ./Dockerfile.render
-    dockerCommand: worker
     autoDeployTrigger: checksPass
     maxShutdownDelaySeconds: 60
     envVars:
@@ -151,4 +152,6 @@ services:
           name: vericred-admin
           envVarKey: WORKER_DB_PASSWORD
       - key: SPRING_PROFILES_ACTIVE
+        value: worker
+      - key: SERVICE_PROFILE
         value: worker
