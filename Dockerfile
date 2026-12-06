@@ -3,7 +3,7 @@ WORKDIR /work
 COPY pom.xml .
 COPY src/main src/main
 RUN --mount=type=cache,id=vericred-maven,target=/root/.m2/repository,sharing=locked mvn -B -Dmaven.test.skip=true package
-FROM eclipse-temurin:21-jre@sha256:6685f53f44eb3e4878625c6995e05384066e9d400df2eb18fcc7888740492ec7
+FROM eclipse-temurin:25-jre@sha256:9d77fb5aea608a432ba5d27f56955e785b8f7f2f646672f702d1c662d4de556c
 WORKDIR /app
 COPY --from=build /work/target/credential-verification-*.jar /app/service.jar
 USER 10001
