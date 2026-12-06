@@ -1,0 +1,71 @@
+#!/bin/sh
+set -eu
+
+database_url=${DATABASE_URL:?Render Postgres connection string is required}
+without_scheme=${database_url#*://}
+authority=${without_scheme%%/*}
+database=${without_scheme#*/}
+database=${database%%\?*}
+host_port=${authority##*@}
+if [ "$authority" = "$without_scheme" ] || [ -z "$database" ] || [ "$host_port" = "$authority" ]; then
+  echo "Render Postgres connection string is malformed." >&2
+  exit 1
+fi
+jdbc_url="jdbc:postgresql://${host_port}/${database}?sslmode=require"
+
+wait_for_schema() {
+  attempts=0
+  until psql "$database_url" -XAt -v ON_ERROR_STOP=1 -c \
+      "SELECT to_regclass('public.public_status') IS NOT NULL" 2>/dev/null | grep -qx t; do
+    if [ "$attempts" -ge 90 ]; then
+      echo "Database schema did not become ready; inspect the migration service." >&2
+      exit 1
+    fi
+    sleep 2
+    attempts=$((attempts + 1))
+  done
+}
+
+case "${1:-}" in
+  migrate)
+    for name in PUBLIC_DB_PASSWORD PRIVATE_DB_PASSWORD WORKER_DB_PASSWORD \
+        CAMPUS_NORTH_PASSWORD CAMPUS_COAST_PASSWORD CAMPUS_LAKE_PASSWORD; do
+      if ! printenv "$name" | grep -q .; then
+        echo "Missing required migration setting: $name" >&2
+        exit 1
+      fi
+    done
+    psql "$database_url" -X -v ON_ERROR_STOP=1 \
+      -v public_password="$PUBLIC_DB_PASSWORD" \
+      -v private_password="$PRIVATE_DB_PASSWORD" \
+      -v worker_password="$WORKER_DB_PASSWORD" \
+      -f /app/render-create-roles.sql
+    SPRING_DATASOURCE_URL="$jdbc_url" DATABASE_USER="$MIGRATOR_DB_USER" \
+      DATABASE_PASSWORD="$MIGRATOR_DB_PASSWORD" SPRING_PROFILES_ACTIVE=migrate \
+      java -jar /app/service.jar
+    DATABASE_URL="$database_url" POSTGRES_USER="$MIGRATOR_DB_USER" \
+      POSTGRES_DB="${DATABASE_NAME:-credentials_v2}" sh /app/render-provision.sh
+    ;;
+  public|private|worker)
+    wait_for_schema
+    profile=$1
+    export SPRING_DATASOURCE_URL="$jdbc_url"
+    export SPRING_PROFILES_ACTIVE="$profile"
+    if [ "$profile" = private ]; then
+      if [ -z "${PUBLIC_EXTERNAL_HOST:-}" ]; then
+        echo "Missing public service hostname." >&2
+        exit 1
+      fi
+      export CAMPUS_PUBLIC_ORIGIN="https://${PUBLIC_EXTERNAL_HOST}"
+      export CAMPUS_STATE_BACKFILL=true
+      unset CAMPUS_NORTH_PASSWORD CAMPUS_COAST_PASSWORD CAMPUS_LAKE_PASSWORD
+      unset PUBLIC_DB_PASSWORD WORKER_DB_PASSWORD MIGRATOR_DB_PASSWORD
+    fi
+    unset DATABASE_URL MIGRATOR_DB_USER
+    exec java -jar /app/service.jar
+    ;;
+  *)
+    echo "Usage: render-entrypoint.sh migrate|public|private|worker" >&2
+    exit 2
+    ;;
+esac

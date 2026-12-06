@@ -1,0 +1,31 @@
+name: verify-release
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Run PostgreSQL and H2 contracts
+        run: sh ops/test-postgres.sh
+      - name: Verify browser verifier
+        run: node --test tests/browser-verifier.test.mjs
+      - name: Verify audit proof parser
+        run: python3 tests/test_offline_audit.py
+      - name: Build deployment container
+        run: docker build --tag vericred:${{ github.sha }} .

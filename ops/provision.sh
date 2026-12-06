@@ -1,12 +1,26 @@
 #!/bin/sh
 # PostgreSQL entrypoint, invoked on a fresh volume by Compose; supplies least-privilege runtime roles.
 set -eu
-psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+if [ -n "${DATABASE_URL:-}" ]; then
+  set -- "$DATABASE_URL"
+else
+  set -- -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+fi
+psql "$@" -v ON_ERROR_STOP=1 \
   -v public_password="$PUBLIC_DB_PASSWORD" -v private_password="$PRIVATE_DB_PASSWORD" \
   -v worker_password="$WORKER_DB_PASSWORD" <<'SQL'
-CREATE ROLE award_public LOGIN PASSWORD :'public_password';
-CREATE ROLE award_private LOGIN PASSWORD :'private_password';
-CREATE ROLE award_worker LOGIN PASSWORD :'worker_password';
+SELECT format('CREATE ROLE award_public LOGIN PASSWORD %L', :'public_password')
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='award_public');
+\gexec
+ALTER ROLE award_public LOGIN PASSWORD :'public_password';
+SELECT format('CREATE ROLE award_private LOGIN PASSWORD %L', :'private_password')
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='award_private');
+\gexec
+ALTER ROLE award_private LOGIN PASSWORD :'private_password';
+SELECT format('CREATE ROLE award_worker LOGIN PASSWORD %L', :'worker_password')
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='award_worker');
+\gexec
+ALTER ROLE award_worker LOGIN PASSWORD :'worker_password';
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 GRANT SELECT ON run_receipts,run_cases TO award_private;
 GRANT INSERT ON run_receipts,run_cases TO award_worker;
