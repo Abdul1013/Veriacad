@@ -1,0 +1,53 @@
+# Production hardening overlay. Keep the app ports bound to host loopback:
+# expose only public:8080 through a TLS proxy; reach private:8081 over SSH.
+services:
+  postgres:
+    restart: unless-stopped
+    mem_limit: 1536m
+    logging: &bounded-logs
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  migrate:
+    restart: "no"
+    mem_limit: 768m
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    logging: *bounded-logs
+
+  public:
+    restart: unless-stopped
+    mem_limit: 768m
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    logging: *bounded-logs
+
+  private:
+    restart: unless-stopped
+    mem_limit: 768m
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    environment:
+      CAMPUS_PUBLIC_ORIGIN: ${CAMPUS_PUBLIC_ORIGIN:?set the HTTPS public origin in .env}
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    logging: *bounded-logs
+
+  worker:
+    restart: unless-stopped
+    mem_limit: 512m
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    logging: *bounded-logs

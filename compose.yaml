@@ -7,13 +7,13 @@ x-db: &connection
   DATABASE_URL: jdbc:postgresql://postgres:5432/credentials_v2
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16-alpine@sha256:4e6e670bb069649261c9c18031f0aded7bb249a5b6664ddec29c013a89310d50
     environment:
       POSTGRES_DB: credentials_v2
       POSTGRES_PASSWORD: ${ADMIN_DB_PASSWORD:?generate local settings}
-      PUBLIC_DB_PASSWORD: ${PUBLIC_DB_PASSWORD}
-      PRIVATE_DB_PASSWORD: ${PRIVATE_DB_PASSWORD}
-      WORKER_DB_PASSWORD: ${WORKER_DB_PASSWORD}
+      PUBLIC_DB_PASSWORD: ${PUBLIC_DB_PASSWORD:?generate local settings}
+      PRIVATE_DB_PASSWORD: ${PRIVATE_DB_PASSWORD:?generate local settings}
+      WORKER_DB_PASSWORD: ${WORKER_DB_PASSWORD:?generate local settings}
     volumes:
       - db-v2:/var/lib/postgresql/data
       - ./src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
@@ -31,9 +31,9 @@ services:
       postgres: { condition: service_healthy }
     environment:
       <<: *connection
-      CAMPUS_NORTH_PASSWORD: ${CAMPUS_NORTH_PASSWORD}
-      CAMPUS_COAST_PASSWORD: ${CAMPUS_COAST_PASSWORD}
-      CAMPUS_LAKE_PASSWORD: ${CAMPUS_LAKE_PASSWORD}
+      CAMPUS_NORTH_PASSWORD: ${CAMPUS_NORTH_PASSWORD:?generate local settings}
+      CAMPUS_COAST_PASSWORD: ${CAMPUS_COAST_PASSWORD:?generate local settings}
+      CAMPUS_LAKE_PASSWORD: ${CAMPUS_LAKE_PASSWORD:?generate local settings}
       SPRING_PROFILES_ACTIVE: migrate
       DATABASE_USER: postgres
       DATABASE_PASSWORD: ${ADMIN_DB_PASSWORD}
@@ -42,36 +42,39 @@ services:
     ports: ["127.0.0.1:8080:8080"]
     environment:
       <<: *connection
+      CAMPUS_VERIFY_KEYS: ${CAMPUS_VERIFY_KEYS:?generate local settings}
       SPRING_PROFILES_ACTIVE: public
       DATABASE_USER: award_public
       DATABASE_PASSWORD: ${PUBLIC_DB_PASSWORD}
-      CREDENTIAL_TRUSTED_PUBLIC_KEYS: ${CREDENTIAL_TRUSTED_PUBLIC_KEYS}
+      CREDENTIAL_TRUSTED_PUBLIC_KEYS: ${CREDENTIAL_TRUSTED_PUBLIC_KEYS:?generate local settings}
   private:
     <<: *runtime
     ports: ["127.0.0.1:8081:8080"]
     environment:
       <<: *connection
-      CAMPUS_SESSION_SECRET: ${CAMPUS_SESSION_SECRET}
-      CAMPUS_SIGNING_KEYS: ${CAMPUS_SIGNING_KEYS}
-      CAMPUS_VERIFY_KEYS: ${CAMPUS_VERIFY_KEYS}
+      CAMPUS_STATE_BACKFILL: "true"
+      CAMPUS_PUBLIC_ORIGIN: ${CAMPUS_PUBLIC_ORIGIN:-http://127.0.0.1:8080}
+      CAMPUS_SESSION_SECRET: ${CAMPUS_SESSION_SECRET:?generate local settings}
+      CAMPUS_SIGNING_KEYS: ${CAMPUS_SIGNING_KEYS:?generate local settings}
+      CAMPUS_VERIFY_KEYS: ${CAMPUS_VERIFY_KEYS:?generate local settings}
       SPRING_PROFILES_ACTIVE: private
       DATABASE_USER: award_private
-      DATABASE_PASSWORD: ${PRIVATE_DB_PASSWORD}
-      CREDENTIAL_PRIVATE_KEY: ${CREDENTIAL_PRIVATE_KEY}
-      CREDENTIAL_KEY_ID: ${CREDENTIAL_KEY_ID}
-      CREDENTIAL_TRUSTED_PUBLIC_KEYS: ${CREDENTIAL_TRUSTED_PUBLIC_KEYS}
-      ISSUER_TOKEN: ${ISSUER_TOKEN}
-      REGISTRAR_TOKEN: ${REGISTRAR_TOKEN}
-      REVIEWER_A_TOKEN: ${REVIEWER_A_TOKEN}
-      REVIEWER_B_TOKEN: ${REVIEWER_B_TOKEN}
+      DATABASE_PASSWORD: ${PRIVATE_DB_PASSWORD:?generate local settings}
+      CREDENTIAL_PRIVATE_KEY: ${CREDENTIAL_PRIVATE_KEY:?generate local settings}
+      CREDENTIAL_KEY_ID: ${CREDENTIAL_KEY_ID:?generate local settings}
+      CREDENTIAL_TRUSTED_PUBLIC_KEYS: ${CREDENTIAL_TRUSTED_PUBLIC_KEYS:?generate local settings}
+      ISSUER_TOKEN: ${ISSUER_TOKEN:?generate local settings}
+      REGISTRAR_TOKEN: ${REGISTRAR_TOKEN:?generate local settings}
+      REVIEWER_A_TOKEN: ${REVIEWER_A_TOKEN:?generate local settings}
+      REVIEWER_B_TOKEN: ${REVIEWER_B_TOKEN:?generate local settings}
       AUDITOR_TOKEN: ${AUDITOR_TOKEN:?run python3 ops/dev_settings.py --extend}
-      OPERATOR_TOKEN: ${OPERATOR_TOKEN}
+      OPERATOR_TOKEN: ${OPERATOR_TOKEN:?generate local settings}
   worker:
     <<: *runtime
     environment:
       <<: *connection
       SPRING_PROFILES_ACTIVE: worker
       DATABASE_USER: award_worker
-      DATABASE_PASSWORD: ${WORKER_DB_PASSWORD}
+      DATABASE_PASSWORD: ${WORKER_DB_PASSWORD:?generate local settings}
 volumes:
   db-v2: {}

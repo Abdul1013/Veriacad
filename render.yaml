@@ -1,0 +1,154 @@
+# Render Blueprint for a synthetic capstone demo.
+# The full feature set is not zero-cost on Render: admin and worker use paid plans.
+databases:
+  - name: vericred-db
+    databaseName: credentials_v2
+    user: credentials_admin
+    plan: free
+    postgresMajorVersion: "16"
+    region: frankfurt
+
+services:
+  # Publicly reachable admin web service: application auth protects role APIs.
+  # Render's private service plans are paid and cannot be reached from a user's browser.
+  - type: web
+    name: vericred-admin
+    runtime: docker
+    plan: 0.5c-512mb
+    region: frankfurt
+    dockerfilePath: ./Dockerfile.render
+    dockerCommand: private
+    preDeployCommand: /app/render-entrypoint.sh migrate
+    autoDeployTrigger: checksPass
+    healthCheckPath: /
+    maxShutdownDelaySeconds: 60
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vericred-db
+          property: connectionString
+      - key: DATABASE_NAME
+        value: credentials_v2
+      - key: MIGRATOR_DB_USER
+        fromDatabase:
+          name: vericred-db
+          property: user
+      - key: MIGRATOR_DB_PASSWORD
+        fromDatabase:
+          name: vericred-db
+          property: password
+      - key: DATABASE_USER
+        value: award_private
+      - key: DATABASE_PASSWORD
+        fromService:
+          type: web
+          name: vericred-admin
+          envVar: PRIVATE_DB_PASSWORD
+      - key: PRIVATE_DB_PASSWORD
+        generateValue: true
+      - key: PUBLIC_DB_PASSWORD
+        generateValue: true
+      - key: WORKER_DB_PASSWORD
+        generateValue: true
+      - key: CAMPUS_SESSION_SECRET
+        sync: false
+      - key: CAMPUS_SIGNING_KEYS
+        sync: false
+      - key: CAMPUS_VERIFY_KEYS
+        sync: false
+      - key: CREDENTIAL_KEY_ID
+        sync: false
+      - key: CREDENTIAL_PRIVATE_KEY
+        sync: false
+      - key: CREDENTIAL_TRUSTED_PUBLIC_KEYS
+        sync: false
+      - key: CAMPUS_NORTH_PASSWORD
+        generateValue: true
+      - key: CAMPUS_COAST_PASSWORD
+        generateValue: true
+      - key: CAMPUS_LAKE_PASSWORD
+        generateValue: true
+      - key: CAMPUS_STATE_BACKFILL
+        value: "true"
+      - key: ISSUER_TOKEN
+        generateValue: true
+      - key: REGISTRAR_TOKEN
+        generateValue: true
+      - key: REVIEWER_A_TOKEN
+        generateValue: true
+      - key: REVIEWER_B_TOKEN
+        generateValue: true
+      - key: OPERATOR_TOKEN
+        generateValue: true
+      - key: AUDITOR_TOKEN
+        generateValue: true
+      - key: PUBLIC_EXTERNAL_HOST
+        fromService:
+          type: web
+          name: vericred-public
+          envVar: RENDER_EXTERNAL_HOSTNAME
+      - key: SPRING_PROFILES_ACTIVE
+        value: private
+
+  - type: web
+    name: vericred-public
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile.render
+    dockerCommand: public
+    autoDeployTrigger: checksPass
+    healthCheckPath: /api/trust-keys
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vericred-db
+          property: connectionString
+      - key: DATABASE_USER
+        value: award_public
+      - key: DATABASE_PASSWORD
+        fromService:
+          type: web
+          name: vericred-admin
+          envVar: PUBLIC_DB_PASSWORD
+      - key: CAMPUS_VERIFY_KEYS
+        fromService:
+          type: web
+          name: vericred-admin
+          envVar: CAMPUS_VERIFY_KEYS
+      - key: CREDENTIAL_KEY_ID
+        fromService:
+          type: web
+          name: vericred-admin
+          envVar: CREDENTIAL_KEY_ID
+      - key: CREDENTIAL_TRUSTED_PUBLIC_KEYS
+        fromService:
+          type: web
+          name: vericred-admin
+          envVar: CREDENTIAL_TRUSTED_PUBLIC_KEYS
+      - key: SPRING_PROFILES_ACTIVE
+        value: public
+
+  - type: worker
+    name: vericred-investigator
+    runtime: docker
+    plan: 0.5c-512mb
+    region: frankfurt
+    dockerfilePath: ./Dockerfile.render
+    dockerCommand: worker
+    autoDeployTrigger: checksPass
+    maxShutdownDelaySeconds: 60
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vericred-db
+          property: connectionString
+      - key: DATABASE_USER
+        value: award_worker
+      - key: DATABASE_PASSWORD
+        fromService:
+          type: web
+          name: vericred-admin
+          envVar: WORKER_DB_PASSWORD
+      - key: SPRING_PROFILES_ACTIVE
+        value: worker
