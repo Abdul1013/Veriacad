@@ -26,6 +26,29 @@ wait_for_schema() {
   done
 }
 
+bootstrap_base_schema() {
+  baseline_objects=$(psql "$database_url" -XAt -v ON_ERROR_STOP=1 -c "
+    SELECT count(*)
+    FROM unnest(ARRAY[
+      'demo_recipients','credentials','credential_audit_events','public_status',
+      'review_items','review_access','verification_events','worker_fence',
+      'worker_control','worker_runs','investigation_cases','case_evidence',
+      'run_receipts','run_cases'
+    ]) AS expected(name)
+    WHERE to_regclass('public.' || name) IS NOT NULL
+  ")
+  if [ "$baseline_objects" -eq 0 ]; then
+    echo "Initializing the V2 baseline schema before Flyway migrations."
+    psql "$database_url" -X -1 -v ON_ERROR_STOP=1 \
+      -f /app/render-schema.sql \
+      -f /app/render-investigation.sql \
+      -f /app/render-run-evidence.sql
+  elif [ "$baseline_objects" -ne 14 ]; then
+    echo "Database has a partial V2 baseline ($baseline_objects of 14 expected objects); refusing migration." >&2
+    exit 1
+  fi
+}
+
 case "${1:-}" in
   migrate)
     for name in PUBLIC_DB_PASSWORD PRIVATE_DB_PASSWORD WORKER_DB_PASSWORD \
@@ -40,6 +63,7 @@ case "${1:-}" in
       -v private_password="$PRIVATE_DB_PASSWORD" \
       -v worker_password="$WORKER_DB_PASSWORD" \
       -f /app/render-create-roles.sql
+    bootstrap_base_schema
     SPRING_DATASOURCE_URL="$jdbc_url" DATABASE_USER="$MIGRATOR_DB_USER" \
       DATABASE_PASSWORD="$MIGRATOR_DB_PASSWORD" SPRING_PROFILES_ACTIVE=migrate \
       java -jar /app/service.jar

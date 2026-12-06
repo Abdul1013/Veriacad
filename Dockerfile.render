@@ -13,6 +13,9 @@ WORKDIR /app
 COPY --from=build /work/target/credential-verification-*.jar /app/service.jar
 COPY deploy/render-entrypoint.sh /app/render-entrypoint.sh
 COPY deploy/render-create-roles.sql /app/render-create-roles.sql
+COPY src/main/resources/schema.sql /app/render-schema.sql
+COPY src/main/resources/investigation.sql /app/render-investigation.sql
+COPY src/main/resources/run-evidence.sql /app/render-run-evidence.sql
 COPY ops/provision.sh /app/render-provision.sh
 RUN chmod 0555 /app/render-entrypoint.sh /app/render-provision.sh
 USER 10001
