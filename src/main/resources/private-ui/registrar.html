@@ -1,34 +1,48 @@
 <!doctype html>
 <!-- Registrar confirmation/report UI; served by CredentialApplication and consumed by registrar users. -->
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Registrar credential controls</title>
-</head>
-<body>
-  <link rel="stylesheet" href="/layout.css">
-<main>
-    <h1>Registrar credential controls</h1>
-    <p>Use a registrar token over HTTPS. This demonstration uses synthetic credentials only.</p>
-    <label for="token">Registrar bearer token</label>
-    <input id="token" type="password" autocomplete="off">
-    <h2>Revoke a credential</h2>
-    <label for="credential-id">Credential ID</label>
-    <input id="credential-id" autocomplete="off">
-    <label for="reason">Reason</label><select id="reason">
-      <option value="ISSUANCE_ERROR">Issuance error</option><option value="DUPLICATE_AWARD">Duplicate award</option>
-      <option value="ELIGIBILITY_WITHDRAWN">Eligibility withdrawn</option><option value="AWARD_REPLACED">Award replaced</option>
-    </select>
-    <label for="rationale">Private factual explanation (8–320 characters)</label>
-    <label>Assigned reviewer <select id="reviewer"><option>reviewer-a</option><option>reviewer-b</option></select></label>
-    <textarea id="rationale" maxlength="320"></textarea>
-    <button id="revoke" type="button">Review revocation</button>
-    <p id="result" aria-live="polite"></p>
-    <h2>Recent audit events</h2>
-    <button id="refresh-audit" type="button">Refresh report</button>
-    <ol id="audit-events" aria-live="polite"></ol>
-  </main>
-  <script src="/registrar.js" defer></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Registrar credential controls</title>
+  </head>
+  <body>
+    <link rel="stylesheet" href="/layout.css" />
+    <main>
+      <h1>Registrar credential controls</h1>
+      <p>
+        Use a registrar token over HTTPS. This demonstration uses synthetic
+        credentials only.
+      </p>
+      <label for="token">Registrar bearer token</label>
+      <input id="token" type="password" autocomplete="off" />
+      <h2>Revoke a credential</h2>
+      <label for="credential-id">Credential ID</label>
+      <input id="credential-id" autocomplete="off" />
+      <label for="reason">Reason</label
+      ><select id="reason">
+        <option value="ISSUANCE_ERROR">Issuance error</option>
+        <option value="DUPLICATE_AWARD">Duplicate award</option>
+        <option value="ELIGIBILITY_WITHDRAWN">Eligibility withdrawn</option>
+        <option value="AWARD_REPLACED">Award replaced</option>
+      </select>
+      <label for="rationale"
+        >Private factual explanation (8–320 characters)</label
+      >
+      <label
+        >Assigned reviewer
+        <select id="reviewer">
+          <option>reviewer-a</option>
+          <option>reviewer-b</option>
+        </select></label
+      >
+      <textarea id="rationale" maxlength="320"></textarea>
+      <button id="revoke" type="button">Review revocation</button>
+      <p id="result" aria-live="polite"></p>
+      <h2>Recent audit events</h2>
+      <button id="refresh-audit" type="button">Refresh report</button>
+      <ol id="audit-events" aria-live="polite"></ol>
+    </main>
+    <script src="/registrar.js" defer></script>
+  </body>
 </html>
