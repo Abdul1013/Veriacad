@@ -1,0 +1,254 @@
+### Local synthetic capstone API examples
+### VS Code REST Client request file. Requires the local Compose stack.
+### Secrets are referenced from ignored .env; never paste generated values here.
+
+@private = http://127.0.0.1:8081
+@public = http://127.0.0.1:8080
+@registrarEmail = north@registrar.example
+@registrarPassword = {{$dotenv CAMPUS_NORTH_PASSWORD}}
+@studentEmail = synthetic.graduate@example.test
+@studentPassword = LOCAL-DEMO-ONLY-Not-A-Secret-123!
+@shareToken = {{$dotenv DEMO_SHARE_TOKEN}}
+@issuerToken = {{$dotenv ISSUER_TOKEN}}
+@legacyRegistrarToken = {{$dotenv REGISTRAR_TOKEN}}
+@reviewerToken = {{$dotenv REVIEWER_B_TOKEN}}
+@operatorToken = {{$dotenv OPERATOR_TOKEN}}
+@auditorToken = {{$dotenv AUDITOR_TOKEN}}
+
+### Public: trusted public keys only
+GET {{public}}/api/trust-keys
+Accept: application/json
+
+### Public: legacy credential status (replace with an ID from a local JWS payload)
+GET {{public}}/api/credentials/{{legacyCredentialId}}/verification
+Accept: application/json
+
+### Campus registrar login; response token is referenced by later requests
+# @name campusRegistrarLogin
+POST {{private}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{registrarEmail}}",
+  "password": "{{registrarPassword}}"
+}
+
+### Unauthorized example: missing student token should return 401
+GET {{private}}/api/v1/wallet
+Accept: application/json
+
+### Campus registrar: issue one synthetic campus award (201, then 200 on same replay)
+# @name issueCampusAward
+POST {{private}}/api/v1/registrar/awards
+Authorization: Bearer {{campusRegistrarLogin.response.body.accessToken}}
+Idempotency-Key: 10000000-0000-4000-8000-000000000001
+Content-Type: application/json
+
+{
+  "degreeLevel": "MASTERS",
+  "fieldOfStudy": "Cybersecurity",
+  "awardDate": "2026-11-30",
+  "studentName": "Synthetic Graduate",
+  "enrollmentReference": "DEMO-2026-019",
+  "grade": "4.00"
+}
+
+### Campus registrar: return one-time enrollment claim code
+# @name issueClaimCode
+POST {{private}}/api/v1/registrar/awards/{{issueCampusAward.response.body.id}}/claim-code
+Authorization: Bearer {{campusRegistrarLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{}
+
+### Invalid campus award date should return 400
+POST {{private}}/api/v1/registrar/awards
+Authorization: Bearer {{campusRegistrarLogin.response.body.accessToken}}
+Idempotency-Key: 10000000-0000-4000-8000-000000000002
+Content-Type: application/json
+
+{
+  "degreeLevel": "MASTERS",
+  "fieldOfStudy": "Cybersecurity",
+  "awardDate": "not-a-date",
+  "studentName": "Synthetic Graduate",
+  "enrollmentReference": "DEMO-2026-020",
+  "grade": "4.00"
+}
+
+### Campus registrar: upload a two-row synthetic JSON batch (201)
+# @name uploadBatch
+POST {{private}}/api/v1/registrar/batches
+Authorization: Bearer {{campusRegistrarLogin.response.body.accessToken}}
+Idempotency-Key: 10000000-0000-4000-8000-000000000003
+Content-Type: application/json
+
+[
+  {
+    "degreeLevel": "BACHELORS",
+    "fieldOfStudy": "Information Security",
+    "awardDate": "2026-11-30",
+    "studentName": "Synthetic Batch Student One",
+    "enrollmentReference": "DEMO-BATCH-001",
+    "grade": "3.80"
+  },
+  {
+    "degreeLevel": "MASTERS",
+    "fieldOfStudy": "Digital Forensics",
+    "awardDate": "2026-11-30",
+    "studentName": "Synthetic Batch Student Two",
+    "enrollmentReference": "DEMO-BATCH-002",
+    "grade": "3.90"
+  }
+]
+
+### Campus registrar: read the tenant-scoped report (200)
+GET {{private}}/api/v1/registrar/batches/{{uploadBatch.response.body.id}}
+Authorization: Bearer {{campusRegistrarLogin.response.body.accessToken}}
+Accept: application/json
+
+### Student registration (201); sample account is local-only and synthetic
+POST {{private}}/api/v1/auth/students
+Content-Type: application/json
+
+{
+  "email": "{{studentEmail}}",
+  "password": "{{studentPassword}}"
+}
+
+### Student login
+# @name studentLogin
+POST {{private}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{studentEmail}}",
+  "password": "{{studentPassword}}"
+}
+
+### Student claims the one-time registrar code (204)
+POST {{private}}/api/v1/wallet/claims
+Authorization: Bearer {{studentLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "claimCode": "{{issueClaimCode.response.body.claimCode}}"
+}
+
+### Student wallet; only this holder's claimed awards appear
+GET {{private}}/api/v1/wallet
+Authorization: Bearer {{studentLogin.response.body.accessToken}}
+Accept: application/json
+
+### Student creates one-view employment share (201)
+# @name createCampusShare
+POST {{private}}/api/v1/wallet/awards/{{issueCampusAward.response.body.id}}/shares
+Authorization: Bearer {{studentLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "purpose": "EMPLOYMENT",
+  "showGrade": false,
+  "showReference": false,
+  "expiresInDays": 14,
+  "maxViews": 1
+}
+
+### Public serial lookup returns status only and records a redacted receipt
+POST {{public}}/api/v1/public/verify/serial
+Content-Type: application/json
+
+{
+  "serial": "{{createCampusShare.response.body.serial}}"
+}
+
+### Public share lookup; set DEMO_SHARE_TOKEN in ignored local .env only
+POST {{public}}/api/v1/public/verify/share
+Content-Type: application/json
+
+{
+  "token": "{{shareToken}}"
+}
+
+### Registrar revokes the award with synthetic public and private reasons
+POST {{private}}/api/v1/registrar/awards/{{issueCampusAward.response.body.id}}/revoke
+Authorization: Bearer {{campusRegistrarLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "reasonCode": "AWARD_REPLACED",
+  "publicReason": "This synthetic award was replaced by a corrected record.",
+  "internalNotes": "Synthetic case notes for the assigned reviewer only.",
+  "reviewer": "reviewer-b",
+  "confirmPublicStatement": true
+}
+
+### Assigned reviewer reads the decision and investigation context
+GET {{private}}/api/reviews/campus/{{issueCampusAward.response.body.id}}
+Authorization: Bearer {{reviewerToken}}
+Accept: application/json
+
+### Reviewer disposition endpoint expects case ID from campus review response
+POST {{private}}/api/reviews/campus/{{issueCampusAward.response.body.id}}/cases/{{caseId}}/disposition
+Authorization: Bearer {{reviewerToken}}
+Content-Type: application/json
+
+{
+  "disposition": "FOLLOW_UP"
+}
+
+### Operator inspects autonomous investigation state
+GET {{private}}/api/operator/runs
+Authorization: Bearer {{operatorToken}}
+Accept: application/json
+
+### Durable worker stop and resume
+POST {{private}}/api/operator/stop
+Authorization: Bearer {{operatorToken}}
+Content-Type: application/json
+
+{}
+
+### Explicit resume
+POST {{private}}/api/operator/resume
+Authorization: Bearer {{operatorToken}}
+Content-Type: application/json
+
+{}
+
+### Auditor verifies the append-only hash chain
+GET {{private}}/api/auditor/chain/verify
+Authorization: Bearer {{auditorToken}}
+Accept: application/json
+
+### Auditor exports JSON with proof headers
+GET {{private}}/api/auditor/events/export?format=json
+Authorization: Bearer {{auditorToken}}
+Accept: application/json
+
+### Auditor exports CSV with proof headers
+GET {{private}}/api/auditor/events/export?format=csv
+Authorization: Bearer {{auditorToken}}
+Accept: text/csv
+
+### Legacy issuance uses a separate issuer token and sample catalog fields
+# @name legacyIssue
+POST {{private}}/api/credentials
+Authorization: Bearer {{issuerToken}}
+Idempotency-Key: 20000000-0000-4000-8000-000000000001
+Content-Type: application/json
+
+{
+  "recipientReference": "GRAD-2026-001",
+  "award": "Cybersecurity Fundamentals"
+}
+
+### Legacy registrar audit route uses its separate token
+GET {{private}}/api/audit
+Authorization: Bearer {{legacyRegistrarToken}}
+Accept: application/json
+
+### Cross-tenant, invalid-token, or invalid-share cases should fail closed
+GET {{private}}/api/v1/wallet
+Authorization: Bearer invalid-demo-token
+Accept: application/json
