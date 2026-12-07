@@ -1,4 +1,4 @@
-# Software requirements specification · auditor increment
+# Software requirements specification · credential verification and revocation
 
 All records use one synthetic issuer. Credential IDs and detector aliases are separate random UUIDs. The public host receives only trusted public keys and the public database login. The private service authenticates issuer, registrar, operator, auditor and two individual reviewers. The scheduled worker has a separate database login and no web listener.
 
@@ -30,3 +30,19 @@ New institution-scoped issuance will preserve v2 verification. The new credentia
 File context — specifies contracts for the PRD, controllers, data model, operations and tests. [Implementation design](system-design.md) · [Evidence](evaluation-plan.md)
 
 **Campus contracts.** Student registration, 15-minute access tokens, single-use refresh rotation, tenant-scoped issuance, enrollment claims, paginated wallet and atomic CSV/JSON batch reports are available on the private listener. [Request formats and failure semantics](campus-operations.md)
+
+
+## Campus and disclosure requirements
+
+| Requirement | Contract | Acceptance |
+|---|---|---|
+| CAMP-01 · tenant issue | Three synthetic institutions have separate Ed25519 key registries. Issuance uses the highest configured institution key version while trusted public keys retain older versions. Registrar identity and enrollment references are institution-scoped. Idempotency key plus request digest prevents duplicate issuance and rejects changed replay. | `tests/campus_workflow.py`; `CampusWallet` integration contracts; [local rotation trace](../traces/campus-key-rotation.json) |
+| CAMP-02 · student claim | Registrar creates/rotates a 24-hour single-use enrollment code. Student account claims it once; wallet shows only awards tied to claimed enrollments. Code delivery is a registrar trust responsibility. | Claim rotation/replay, foreign registrar, separate-holder isolation in campus trace |
+| DISC-01 · scoped share | Holder creates share with purpose, visibility flags, expiry and view cap. Raw token is returned only at creation; only its digest is stored. Employment/portfolio cannot expose grade or enrollment reference. Holder may withdraw. | Concurrent final-view acceptance, field allowlist and withdrawn-link uniform 404 |
+| DISC-02 · certificate | Authenticated holder can download a one-page PDF with signed award details, serial and QR verification link. | Independent QR decoding from the PDF in `DisclosureAcceptance` |
+| VER-02 · public status | Public serial lookup verifies the checksum and status assertion, returning status only. An opaque share token discloses only allowed claims and may carry a school-approved public statement. Altered claims fail closed with 409. | Manual and scoped endpoint HTTP integration checks; stored-claim tamper check |
+| REV-02 · revocation explanation | Registrar confirms reason code, bounded public statement and private notes. One transaction stores signed state and assigned decision. Public statement appears only through valid scoped share; private notes are available only to the assigned reviewer. | Privacy split, replay conflict and reviewer assignment acceptance |
+
+**Observed integration status.** V7, certificate QR, concurrent view consumption, disclosure privacy, tamper suppression and warm serial latency passed the local PostgreSQL suite on Dec 4. Details and limits: [campus operations](campus-operations.md) and [disclosure evidence](feature-evidence/disclosure-proof.md).
+
+**Performance targets.** The target of 100 ms p95 and 1,000-row batch under 15 seconds is measurable with a declared fixture and environment; the earlier gap was missing observed benchmark evidence, not an impossible metric. Current local evidence is 6.265459 ms warm serial p95 across 100 sequential requests and 1.708 s for one warm 1,000-row JSON request. No cold-start or concurrent-capacity claim is made.

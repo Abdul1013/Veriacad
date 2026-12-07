@@ -28,8 +28,35 @@ flowchart LR
 
 **Audit transaction and algorithm.** Database triggers bind lifecycle, case, review and control events to the same transaction as their originating write. An advisory transaction lock serializes the head lookup and primary-key insert. The sequence is the previous committed position plus one. A rollback releases the lock without creating a gap. Java checks an ordered snapshot in one pass with linear time and bounded memory. The Python reader can stream CSV and compare an older trusted prefix head. SQL, Java and Python use byte-length framing for unambiguous SHA-256 inputs. A checkpoint comparison extends detection to a missing tail.
 
-**Deployment.** Compose starts PostgreSQL, private administration, the public verifier and the worker. Fresh volumes receive the v2 bootstrap. A one-shot Flyway service baselines that schema and applies the audited migration to both new and populated volumes. Runtime profiles start after migration succeeds. They have separate grants and cannot run Flyway. The public Render/Neon deployment remains deferred by the owner. A future publisher should provision the database using the versioned release scripts, expose only the public profile, use TLS and verify privileges and a restore before routing traffic.
+**Deployment.** Compose remains the local full-stack path: PostgreSQL, private administration, public verifier, migration runner and worker use separate runtime grants. The owner applied the Render Blueprint, and the managed database is available. The latest observed pre-deploy completed Flyway migrations through V7, but the public, admin, and worker application services restart with status 128 and hosted acceptance is incomplete. Render Free does not support private services or background workers, so admin is a paid public web service protected by application authentication and worker uses a paid plan. That deployment has no network-private admin boundary. Its Free Postgres plan expires after 30 days and lacks backups. The current local startup configuration selects profiles with `SERVICE_PROFILE`; the Render wrapper bootstraps the V2 baseline on an empty database, applies Flyway, grants runtime roles, builds a JDBC URL, and removes the database-owner URL before launching Java. See the [deployment runbook](deployment-runbook.md) for status and recovery evidence.
 
 File context — describes implementation and trade-offs for maintainers. [Decision records](decision-log.md) · [Threats](../SAFETY.md)
 
 **Campus architecture.** A global student owns institution-qualified enrollments. Signed award rows reference those enrollments. Key and tenant checks precede wallet disclosure. Each issuance and batch append shares its originating transaction with the ledger. [Data flow and endpoints](campus-operations.md)
+
+**Relational model.** The focused campus ERD below shows the wallet journey. The [complete ERD](erd.md) adds legacy credential records, lifecycle reviews, worker provenance, database ledger relationships, and relationship explanations across the full schema.
+
+## Campus data model and user journey
+
+```mermaid
+erDiagram
+  CAMPUS_INSTITUTIONS ||--o{ CAMPUS_ACCOUNTS : scopes
+  CAMPUS_INSTITUTIONS ||--o{ CAMPUS_ENROLLMENTS : owns
+  CAMPUS_ACCOUNTS ||--o{ CAMPUS_ENROLLMENTS : claims
+  CAMPUS_INSTITUTIONS ||--o{ CAMPUS_AWARDS : issues
+  CAMPUS_ACCOUNTS ||--o{ CAMPUS_AWARDS : registrar
+  CAMPUS_ENROLLMENTS ||--o{ CAMPUS_AWARDS : identifies
+  CAMPUS_AWARDS ||--|| CAMPUS_STATES : current_status
+  CAMPUS_STATES ||--o| CAMPUS_DECISIONS : private_reason
+  CAMPUS_ACCOUNTS ||--o{ CAMPUS_SHARES : holder
+  CAMPUS_AWARDS ||--o{ CAMPUS_SHARES : disclosed_by
+  CAMPUS_UPLOAD_BATCHES }o--|| CAMPUS_INSTITUTIONS : tenant
+```
+
+`campus_institutions` anchors each tenant. `campus_accounts` holds students and registrars; a registrar must have one institution, while a student has none. `campus_enrollments` belongs to an institution and becomes associated with one student only after a valid claim code is redeemed. `campus_awards` stores issuer, registrar, claims, signed JWS, key ID and idempotency digest and has a composite institution/enrollment foreign key. `campus_states` stores the separately signed current state and a public lookup alias. `campus_decisions` stores registrar identity, assigned reviewer and private notes. `campus_shares` stores only a digest of the bearer token, holder, award, purpose, visible-field flags, expiry, view cap and withdrawal state. `campus_upload_batches` tracks the tenant-scoped batch and row outcome report. Audit records are append-only in the existing shared ledger and reference an entity; public verification receipts store alias and outcome only.
+
+**Journey:** (1) registrar authenticates in its tenant and issues an award to a valid institution enrollment; (2) registrar sends or rotates the 24-hour claim code through a separate trusted channel; (3) graduate registers and redeems it in the private wallet; (4) wallet lists only claimed awards and lets the holder issue a scoped employment, graduate-admission or portfolio share or a PDF certificate; (5) recipient opens the link or scans the QR, the browser checks issuer signature and then current status; (6) holder may withdraw the link, while only the registrar may revoke the award; (7) a valid scoped share can show a bounded approved public explanation, but manual serial lookup is status-only and private notes remain assigned-reviewer only.
+
+The data model currently allows one student account to claim multiple institution enrollments, and each enrollment to own multiple awards. It does not provide an employer login, proof of the student's legal identity, an in-product registrar request/approval queue, or a credential-transmission email service. A graduate who needs an award claims the code supplied by the school and creates a share. Registrar delivery, identity checks and any request workflow are future institutional integrations, not implied capabilities.
+
+**Key rotation.** New awards use the highest configured numeric key version for the issuer. Old public keys remain in the trusted verification registry, but retired private keys are removed. The Dec 5 local recovery advanced COAST and LAKE to v2 after their v1 private keys were exposed in a diagnostic shell error; existing awards continue to verify with retained v1 public keys. [Redacted rotation record](../traces/campus-key-rotation.json)
