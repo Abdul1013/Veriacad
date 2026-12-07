@@ -1,21 +1,21 @@
 # Credential Verification & Revocation Platform
 
-A synthetic EdTech capstone for issuing, holding, sharing and verifying academic credentials, with accountable revocation and a rules-based investigation workflow. The project focuses on authenticity, privacy boundaries, auditability, operational controls and realistic deployment trade-offs. **It is a demonstration system, not production credential infrastructure.** Never use real student records or production signing keys.
+VeriCred is a deployed production MVP for synthetic/test data. It issues, holds, shares and verifies academic credentials, records accountable revocation, and runs a rules-based investigation workflow. The MVP demonstrates authenticity, privacy boundaries, auditability and operational controls. It is not approved for real student records, real academic decisions or production signing keys, and has not been load- or recovery-validated for institutional production use.
 
-## Demo and submission assets
+## Deployment and submission assets
 
 | Asset | Link |
 |---|---|
-| Audited credential demo video | [Watch/download the bundled WebM](docs/release/audited-credential-demo.webm) |
-| Earlier credential flow demo | [Watch/download the bundled WebM](docs/release/credential-demo.webm) |
-| Defence slides | [Open the presentation PDF](docs/release/defence-slides.pdf) |
+| Deployed public verifier | [vericred-public.onrender.com](https://vericred-public.onrender.com) |
+| Deployed registrar and operations app | [vericred-admin.onrender.com](https://vericred-admin.onrender.com) |
+| Audited credential demo video | [Watch on YouTube](https://youtu.be/qFtU_OsQfCY) |
+| Defence slides | [Open the Canva presentation](https://canva.link/j3yhxlp7ohbj0i7) · [Download the PDF](docs/release/defence-slides.pdf) |
 | Reconciled PRD and SRS | [Open the requirements PDF](docs/release/reconciled-prd-srs.pdf) |
 | API guide and runnable request examples | [Endpoint guide](docs/api-guide.md) · [`.http` request file](requests/capstone.http) |
 | Database ERD | [ERD and relationship explanation](docs/erd.md) |
-| Request/response and database screenshots | [Screenshot index](Screenshots/README.md) — capture checklist is ready; image evidence is still pending |
-| Hosted demo URL / inline player attachment | **Add the public, access-tested video URL here before submission.** |
+| Request/response and database screenshots | [Screenshot index](Screenshots/README.md) — genuine captures remain pending |
 
-The bundled WebM files are direct watch/download links. For inline playback on GitHub, attach the video to a GitHub Markdown comment or pull request and replace the hosted URL placeholder with the returned video attachment URL as a standalone Markdown image reference. See [GitHub's video attachment instructions](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli#embedding-a-video). The PDF is linked directly above for reviewers to open or download.
+**Deployment data classification:** the hosted MVP is for synthetic/test data only. Do not upload learner personal data or private production keys. The Render database plan is temporary; see the [deployment runbook](docs/deployment-runbook.md) for expiry and export limits.
 
 ## Repository layout
 
@@ -67,25 +67,25 @@ All names, institutions, credentials, and events in the demo are synthetic. Clai
 
 ## Architecture and key decisions
 
-The Spring Boot application uses one codebase with three runtime profiles and separate PostgreSQL logins. Docker Compose keeps the private app on loopback for local use. The Render design needs separately addressable public, admin and worker services; Render's free tier cannot provide the private listener and continuously running worker this design requires.
+The Spring Boot application uses one codebase with three runtime profiles and separate PostgreSQL logins. Docker Compose keeps the private app on loopback for local use. The Render deployment uses separate public, admin and worker services; Render's free tier cannot provide the private listener and continuously running worker, so the admin and investigator services use paid plans.
 
-| Decision | Why | Trade-off or limit |
-|---|---|---|
-| Ed25519-signed JWS awards and lifecycle records | A browser can verify authenticity without receiving issuer private keys; explicit key IDs support rotation. | Replacing the earlier format requires reissuing old records. Key custody and trust distribution remain operator responsibilities. |
-| Separate `public`, `private` and `worker` profiles and least-privilege DB roles | A public verifier cannot issue or read private review material; the worker receives minimized events and cannot revoke. | Additional services, configuration and hosted cost. The Render admin web service has a public hostname and relies on application authorization. |
-| Status is separate from the signed award | A genuine historical award can later be revoked without changing its original signature. | A file's authenticity alone does not establish current validity. |
-| Private revocation reason, assigned reviewer | A reviewer gets case context while public checks expose status only; a valid scoped share may show an approved public statement. | Assignment is fixed in this demo. Institutional identity federation and reassignment workflows are not included. |
-| PostgreSQL-backed deterministic investigation | It avoids an external model/broker dependency and enables durable evidence, stop/resume and reproducible behavior. | Rules can create false positives and miss cases. A case is only a lead for human review. There is no LLM or provider API integration. |
-| Transactional audit triggers and offline checkpoint verification | A state change and its redacted event commit together; an independently held checkpoint can detect changed or truncated history. | PostgreSQL serializes ledger writes. An unanchored ledger suffix can still be rewritten by a database administrator. |
-| Free public demo plus paid admin/worker on Render | This preserves the public/private/worker boundaries in the deployment design. | It is not a zero-cost full deployment. Render Free PostgreSQL is temporary and has no backups; this is synthetic demo hosting only. |
+| Decision                                                                              | Why                                                                                                                              | Trade-off or limit                                                                                                                              |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ed25519-signed JWS awards and lifecycle records                                       | A browser can verify authenticity without receiving issuer private keys; explicit key IDs support rotation.                      | Replacing the earlier format requires reissuing old records. Key custody and trust distribution remain operator responsibilities.               |
+| Separate `public`, `private` and `worker` profiles and least-privilege DB roles | A public verifier cannot issue or read private review material; the worker receives minimized events and cannot revoke.          | Additional services, configuration and hosted cost. The Render admin web service has a public hostname and relies on application authorization. |
+| Status is separate from the signed award                                              | A genuine historical award can later be revoked without changing its original signature.                                         | A file's authenticity alone does not establish current validity.                                                                                |
+| Private revocation reason, assigned reviewer                                          | A reviewer gets case context while public checks expose status only; a valid scoped share may show an approved public statement. | Assignment is fixed in this demo. Institutional identity federation and reassignment workflows are not included.                                |
+| PostgreSQL-backed deterministic investigation                                         | It avoids an external model/broker dependency and enables durable evidence, stop/resume and reproducible behavior.               | Rules can create false positives and miss cases. A case is only a lead for human review. There is no LLM or provider API integration.           |
+| Transactional audit triggers and offline checkpoint verification                      | A state change and its redacted event commit together; an independently held checkpoint can detect changed or truncated history. | PostgreSQL serializes ledger writes. An unanchored ledger suffix can still be rewritten by a database administrator.                            |
+| Public verifier plus paid admin/worker on Render                                     | This preserves separate public, private-role and worker processes in the deployed MVP.                                             | It is not a zero-cost full deployment. Render Free PostgreSQL is temporary and has no backups; the deployment is limited to synthetic test data. |
 
 See [architecture decisions](docs/decision-log.md), [system design](docs/system-design.md), [threat model and controls](SAFETY.md), [risk register](docs/risk-register.md), and [Render trade-offs and runbook](docs/deployment-runbook.md).
 
 ## Current implementation and release status
 
-The local project includes the public verifier, campus registrar and student wallet, signed issuance, batch uploads, purpose-scoped shares and QR certificates, revocation, assigned review, audit export/verification, and a rules-based autonomous investigation worker with monitoring and durable stop/resume controls. Local synthetic acceptance and restore evidence are linked below. The API guide and complete ERD are available; genuine screenshot evidence remains pending capture from the running local app and database UI.
+The deployed MVP includes the public verifier, campus registrar and student wallet, signed issuance, batch uploads, purpose-scoped shares and QR certificates, revocation, assigned review, audit export/verification, and a rules-based autonomous investigation worker with monitoring and durable stop/resume controls. The recorded integration and restore evidence was produced locally with synthetic data; it is not hosted load or recovery evidence. The API guide and complete ERD are available. Genuine request/response and database screenshots remain pending capture.
 
-**Render status (last observed Dec 6, 2026):** the managed database is available and the pre-deploy migration completed through schema version V7. The public, admin and investigator app services still fail during startup with exit status 128. Runtime application logs have not yet been obtained, so hosted operation is not verified. The Render entrypoint and profile configuration are being updated; redeploy and hosted acceptance remain open. Do not present the hosted app as working until all services stay healthy and the main workflow is independently checked.
+**Deployment status (Dec 7, 2026):** the owner reports that the production MVP is deployed on Render; the hosted URLs above are the project endpoints. This workspace could not resolve the Render hosts during this update, so current service health and a hosted end-to-end smoke run could not be independently checked here. The Dec 6 status-128 report is historical, not a statement of current service state. Deployment alone does not establish uptime, capacity, backup recovery, or readiness for real student data.
 
 ## Run locally
 
@@ -113,15 +113,15 @@ docker compose ps
 
 Open the local pages:
 
-| Use | URL |
-|---|---|
-| Public verifier | <http://127.0.0.1:8080/> |
-| Campus registrar | <http://127.0.0.1:8081/campus-registrar.html> |
-| Graduate wallet | <http://127.0.0.1:8081/wallet.html> |
-| Legacy v2 issuer demo | <http://127.0.0.1:8081/issue.html> |
-| Reviewer | <http://127.0.0.1:8081/reviews.html> |
-| Operator monitor | <http://127.0.0.1:8081/operator.html> |
-| Auditor | <http://127.0.0.1:8081/auditor.html> |
+| Use                   | URL                                                                                       |
+| --------------------- | ----------------------------------------------------------------------------------------- |
+| Public verifier       | [http://127.0.0.1:8080/](http://127.0.0.1:8080/)                                           |
+| Campus registrar      | [http://127.0.0.1:8081/campus-registrar.html](http://127.0.0.1:8081/campus-registrar.html) |
+| Graduate wallet       | [http://127.0.0.1:8081/wallet.html](http://127.0.0.1:8081/wallet.html)                     |
+| Legacy v2 issuer demo | [http://127.0.0.1:8081/issue.html](http://127.0.0.1:8081/issue.html)                       |
+| Reviewer              | [http://127.0.0.1:8081/reviews.html](http://127.0.0.1:8081/reviews.html)                   |
+| Operator monitor      | [http://127.0.0.1:8081/operator.html](http://127.0.0.1:8081/operator.html)                 |
+| Auditor               | [http://127.0.0.1:8081/auditor.html](http://127.0.0.1:8081/auditor.html)                   |
 
 Local generated credentials are stored in `.env`; open it on your machine to get the specific campus registrar password or role token you need. Keep each role's credential separate. The campus registrar login is not the legacy issuer token, and reviewer, operator and auditor tokens are distinct. Do not paste `.env` into issues, chat, logs or source control.
 
@@ -162,7 +162,7 @@ The recorded local PostgreSQL integration run on Dec 4 passed 18 tests with zero
 
 [`render.yaml`](render.yaml) describes the public verifier, managed PostgreSQL, admin web app and investigator worker. Follow the [deployment runbook](docs/deployment-runbook.md) to create deployment signing/session keys, review the plan costs and configure the Blueprint. The full project requires paid Render admin and worker services. The database in this Blueprint is temporary free PostgreSQL, so use synthetic data and export it before expiry.
 
-The latest local startup setup selects the app mode using `SERVICE_PROFILE` and runs the Docker image entrypoint directly. The admin pre-deploy step initializes a fresh V2 schema before Flyway V3–V7 and applies least-privilege grants. The current Render app services have not passed hosted startup acceptance; see the status above before relying on any endpoint.
+The Render deployment selects runtime mode through its environment configuration. The admin pre-deploy step initializes a fresh V2 schema before Flyway V3–V7 and applies least-privilege grants. Current uptime and hosted workflow acceptance were not independently verified in this workspace; use the endpoints above for the deployed synthetic-data MVP and see the [runbook](docs/deployment-runbook.md) for operational limits.
 
 ## Requirements, engineering standards and project records
 
@@ -170,24 +170,24 @@ The project follows the working agreement in [AGENT.md](AGENT.md): single respon
 
 Security choices are enforced in code and PostgreSQL grants, not prompt text. The safety review maps relevant OWASP API, NIST SSDF and OWASP LLM practices to controls and residual risks. The worker's stop control is durable, actions are auditable, and the signing private key is excluded from the public profile. Read [SAFETY.md](SAFETY.md) before changing an authorization, key, disclosure, lifecycle or autonomy boundary.
 
-| Document | Contents |
-|---|---|
-| [PRD](docs/product-requirements.md) and [SRS](docs/software-requirements.md) | Users, journeys, system requirements and acceptance conditions |
-| [Requirements traceability](docs/requirements-matrix.md) | Requirement to implementation, test and evidence mapping |
-| [System design](docs/system-design.md) | Services, data model, algorithms and workflows |
-| [ERD](docs/erd.md) | Complete relational entities, cardinalities, and relationship explanations |
-| [API guide](docs/api-guide.md) and [sample requests](requests/capstone.http) | Endpoint inventory, auth boundaries, and credential-free examples |
-| [Screenshot index](Screenshots/README.md) | Planned evidence captures and redaction requirements |
-| [Decision log](docs/decision-log.md) | Architecture decisions, rationale, trade-offs and revisit triggers |
-| [Risk register](docs/risk-register.md) | Assumptions, risks, mitigations and residual risk |
-| [Delivery plan](docs/delivery-plan.md) | Sprints, milestones, deliverables and remaining acceptance gates |
-| [Evaluation plan](docs/evaluation-plan.md) | Reproduction commands, adverse cases and evidence limits |
-| [AI-use reflection](docs/ai-use-reflection.md) | AI assistance, owner choices and independent verification still required |
-| [Reusable project brief](docs/reusable-project-brief.md) | Reusable planning and evidence process for future projects |
-| [Deployment runbook](docs/deployment-runbook.md) | Local/Render configuration, keys, recovery and hosting limits |
+| Document                                                                   | Contents                                                                   |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [PRD](docs/product-requirements.md) and [SRS](docs/software-requirements.md) | Users, journeys, system requirements and acceptance conditions             |
+| [Requirements traceability](docs/requirements-matrix.md)                    | Requirement to implementation, test and evidence mapping                   |
+| [System design](docs/system-design.md)                                      | Services, data model, algorithms and workflows                             |
+| [ERD](docs/erd.md)                                                          | Complete relational entities, cardinalities, and relationship explanations |
+| [API guide](docs/api-guide.md) and [sample requests](requests/capstone.http) | Endpoint inventory, auth boundaries, and credential-free examples          |
+| [Screenshot index](Screenshots/README.md)                                   | Planned evidence captures and redaction requirements                       |
+| [Decision log](docs/decision-log.md)                                        | Architecture decisions, rationale, trade-offs and revisit triggers         |
+| [Risk register](docs/risk-register.md)                                      | Assumptions, risks, mitigations and residual risk                          |
+| [Delivery plan](docs/delivery-plan.md)                                      | Sprints, milestones, deliverables and remaining acceptance gates           |
+| [Evaluation plan](docs/evaluation-plan.md)                                  | Reproduction commands, adverse cases and evidence limits                   |
+| [AI-use reflection](docs/ai-use-reflection.md)                              | AI assistance, owner choices and independent verification still required   |
+| [Reusable project brief](docs/reusable-project-brief.md)                    | Reusable planning and evidence process for future projects                 |
+| [Deployment runbook](docs/deployment-runbook.md)                            | Local/Render configuration, keys, recovery and hosting limits              |
 
 ## Publication and licensing
 
-The project currently has no license. The owner deferred the licensing decision until publication. Before public release, choose and add an OSI-approved license, confirm the repository and hosted demo links work for signed-out reviewers, and replace the hosted demo URL placeholder above.
+The project currently has no license. The owner deferred the licensing decision until public repository publication. Before publishing the source repository, choose and add an OSI-approved license and check that the repository and deployed MVP links open for signed-out reviewers.
 
 <!-- README entry point: depends on the PRD, SRS, system design, Compose/Render configuration and recorded evidence; serves demo users, reviewers and contributors. -->

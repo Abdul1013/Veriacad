@@ -70,13 +70,13 @@ with sync_playwright() as runtime:
  page=browser.new_page()
  page.goto((release/'defence-slides.html').as_uri())
  page.pdf(path=str(release/'defence-slides.pdf'),prefer_css_page_size=True,print_background=True)
- html=''.join('<section><div class="edition">VERICRED &nbsp; / &nbsp; ADVANCED BACKEND &nbsp; / &nbsp; 04 DEC 2026</div>'+render_markdown((root/'docs'/name).read_text())+'</section>' for name in sections)
+ html=''.join('<section><div class="edition">VERICRED &nbsp; / &nbsp; ADVANCED BACKEND &nbsp; / &nbsp; 07 DEC 2026</div>'+render_markdown((root/'docs'/name).read_text())+'</section>' for name in sections)
  page.set_content('<meta charset="utf-8"><title>VeriCred · reconciled PRD and SRS</title><style>'+style+'</style>'+html)
  # Repository-relative sources are meaningful in the Markdown edition, not as PDF URI annotations.
  page.locator('a').evaluate_all("links => links.forEach(a=>{if(!a.getAttribute('href').startsWith('https://')) a.removeAttribute('href')})")
  page.pdf(path=str(release/'reconciled-prd-srs.pdf'),prefer_css_page_size=True,print_background=True,
           display_header_footer=True,header_template='<span></span>',
-          footer_template='<div style="width:100%;text-align:center;font:8px Arial;color:#315952">VeriCred · 4 December 2026 &nbsp; | &nbsp; <span class="pageNumber"></span> / <span class="totalPages"></span></div>')
+          footer_template='<div style="width:100%;text-align:center;font:8px Arial;color:#315952">VeriCred · 7 December 2026 &nbsp; | &nbsp; <span class="pageNumber"></span> / <span class="totalPages"></span></div>')
  browser.close()
 for name in ('defence-slides','reconciled-prd-srs'):
  doc=PdfReader(release/(name+'.pdf'))

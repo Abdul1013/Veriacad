@@ -20,7 +20,7 @@ small{font-size:16px}strong{color:#0c4742}.steps{display:grid;grid-template-colu
 <h1>Credential verification<br>and revocation</h1>
 <p class="lead">An employer can confirm what a school issued and whether it is still valid. An assigned reviewer can explain why it was withdrawn.</p>
 <div class="grid"><div class="box"><h3>The school’s decision</h3>A registrar records an authorized withdrawal and its private rationale.</div><div class="box"><h3>The investigator’s evidence</h3>Repeated verification activity opens a case for human review.</div></div>
-<footer><span>Synthetic school and awards</span><span>December 2026</span></footer></section>
+<footer><span>Deployed production MVP · synthetic/test data only</span><span>December 2026</span></footer></section>
 <section><header>Product and security model</header><h2>Authenticity and current status answer different questions</h2>
 <div class="steps"><div><b>School</b>Signs an award using Ed25519 JWS.</div><div><b>Graduate</b>Shares the signed file with an employer.</div><div><b>Employer</b>Checks the signature in the browser.</div><div><b>Registry</b>Receives an opaque ID and returns current status.</div></div>
 <p class="lead">An authentic award can be revoked. The browser displays those two outcomes separately.</p><p>Only the private Spring Boot service holds the signing key. PostgreSQL grants restrict the public runtime to the status projection and receipt inserts.</p>
@@ -39,7 +39,7 @@ small{font-size:16px}strong{color:#0c4742}.steps{display:grid;grid-template-colu
 <footer><span>Observed local acceptance · synthetic fixtures</span><span>05</span></footer></section>
 <section><header>Recovery and technical defence</header><h2>A valid signature can outlive the database state it describes</h2>
 <div class="grid"><div class="box"><h3>Recovery drill</h3>A separately retained revocation checkpoint rejected a restored pre-revocation snapshot. A later restore reconciled successfully.</div><div class="box warm"><h3>Limits to defend</h3>The checkpoint covers exported decisions. Browser trust begins at the deployment origin. Token rotation and production retention need operational ownership.</div></div>
-<p style="margin-top:22px">The complete local demo uses separate public, private and worker runtimes. Public hosting, licensing and the owner’s independent acceptance are deferred.</p>
+<p style="margin-top:22px">The MVP is deployed on Render for synthetic/test data. Hosted uptime, restore behavior and institutional capacity remain unverified.</p>
 <footer><span>README includes the demo, test commands, traces and AI-use record</span><span>06</span></footer></section>
 <section><header>Auditor integrity proof</header><h2>Can an auditor detect a changed decision history?</h2>
 <div class="grid"><div class="box"><h3>Follow a real case</h3>Issuance, revocation, worker case creation and reviewer disposition enter a SHA-256 chain in their original transactions.</div><div class="box warm"><h3>Check it independently</h3>Download a redacted export. Recompute its history offline and compare with a previously retained checkpoint.</div></div>

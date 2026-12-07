@@ -1,4 +1,4 @@
-# Render Blueprint for a synthetic capstone demo.
+# Render Blueprint for the deployed production MVP using synthetic/test data.
 # The full feature set is not zero-cost on Render: admin and worker use paid plans.
 databases:
   - name: vericred-db

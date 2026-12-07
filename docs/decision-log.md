@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Release v2 · 2 December 2026. Product choices were supplied by the project owner. Codex drafted the technical decisions and implementation. Status below is accepted for the local synthetic release. Each entry states the forces, alternatives, consequence and trigger to revisit. [MADR guidance](https://adr.github.io/madr/)
+Release v2 · 2 December 2026. Product choices were supplied by the project owner. Codex drafted the technical decisions and implementation. These records describe the synthetic-data MVP, now owner-reported deployed on Render. Each entry states the forces, alternatives, consequence and trigger to revisit. [MADR guidance](https://adr.github.io/madr/)
 
 | ADR | Context and alternatives | Decision and consequence | Validation and revisit trigger |
 |---|---|---|---|
