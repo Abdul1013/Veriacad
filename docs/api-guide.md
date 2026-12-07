@@ -42,7 +42,7 @@ The request file references selected local values using VS Code REST Client's `{
 | `POST /api/v1/registrar/awards/{id}/claim-code` | Registrar JWT | Generate/rotate one-time 24-hour enrollment code; `200` with code returned once |
 | `POST /api/v1/registrar/batches` | Registrar JWT | Submit bounded JSON or CSV batch with idempotency; `201` new or `200` replay |
 | `GET /api/v1/registrar/batches/{id}` | Same institution's registrar JWT | Read batch result; other tenants do not see it |
-| `POST /api/v1/registrar/awards/{id}/revoke` | Registrar JWT | Record signed revocation, public statement, private rationale, and assigned reviewer; requires explicit confirmation; `200` status |
+| `POST /api/v1/registrar/awards/{id}/revoke` | Registrar JWT | Record signed revocation, public statement, private rationale, and assigned reviewer; requires explicit confirmation; `200` status; also available from the campus registrar page |
 | `POST /api/v1/wallet/claims` | Student JWT | Redeem a claim code once; `204`; invalid/expired/replayed code returns `404` |
 | `GET /api/v1/wallet?after={awardId}` | Student JWT | List only the caller's claimed awards, up to 100 per page |
 | `POST /api/v1/wallet/awards/{id}/shares` | Holder's student JWT | Create purpose-scoped share; `201`, raw bearer appears only in returned verification URL |
@@ -53,6 +53,8 @@ The request file references selected local values using VS Code REST Client's `{
 Award fields are `degreeLevel`, `fieldOfStudy`, `awardDate` (`YYYY-MM-DD`), `studentName`, `enrollmentReference`, and `grade`. Allowed degree levels are `BACHELORS`, `MASTERS`, `PHD`, `DIPLOMA`, and `POSTGRAD_CERTIFICATE`. Share purposes are `EMPLOYMENT`, `GRAD_ADMISSIONS`, and `PUBLIC_PORTFOLIO`; grade/reference fields are permitted only for graduate admissions. Share policy fields are `purpose`, `showGrade`, `showReference`, `expiresInDays`, and `maxViews`.
 
 Revocation requires `reasonCode`, `publicReason`, `internalNotes`, `reviewer`, and boolean `confirmPublicStatement: true`. Campus reason codes are `ISSUANCE_ERROR`, `FRAUDULENT_ADMISSION`, `ACADEMIC_MISCONDUCT`, and `AWARD_REPLACED`. The assigned reviewer alone can read private notes.
+
+The campus registrar page prefills the award ID after issuance and also accepts an existing campus award UUID from the same institution. It requires a public statement, separate private notes, reviewer assignment, a confirmation checkbox, and a final confirmation dialog before submitting. The endpoint enforces institution scope and preserves the original signed award. The older `/api/credentials/{id}/revocations` route is for legacy v2 credentials and uses a different token and request format.
 
 ### Review, investigation, and audit — port 8081
 

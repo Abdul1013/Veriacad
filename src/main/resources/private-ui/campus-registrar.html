@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Registrar issue-and-claim-code UI; depends on layout.css and campus-registrar.js, served by the private listener. -->
+<!-- Campus registrar screen; depends on /layout.css and campus-registrar.js, served by the private listener. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -71,6 +71,60 @@
             <input id="claim-code" readonly autocomplete="off"
           /></label>
           <button id="rotate" type="button">Generate a replacement code</button>
+        </section>
+        <section id="revocation">
+          <h2>Revoke a campus award</h2>
+          <p>
+            Revocation changes the signed current status and cannot be undone.
+            Public serial checks show the revoked status. A valid holder-authorized
+            share may also show the public statement. Private notes are visible only
+            to the assigned reviewer.
+          </p>
+          <form id="revoke-award">
+            <label
+              >Campus award ID
+              <input
+                id="revoke-award-id"
+                autocomplete="off"
+                maxlength="36"
+                pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+                required
+              />
+            </label>
+            <p>
+              An award issued above is filled in automatically. For an earlier
+              award, enter its UUID; only awards from your institution can be revoked.
+            </p>
+            <label
+              >Reason code
+              <select id="revoke-reason" required>
+                <option value="ISSUANCE_ERROR">Issuance error</option>
+                <option value="FRAUDULENT_ADMISSION">Fraudulent admission</option>
+                <option value="ACADEMIC_MISCONDUCT">Academic misconduct</option>
+                <option value="AWARD_REPLACED">Award replaced</option>
+              </select>
+            </label>
+            <label
+              >Public statement
+              <textarea id="public-reason" minlength="8" maxlength="200" required></textarea>
+            </label>
+            <label
+              >Private reviewer notes
+              <textarea id="internal-notes" minlength="8" maxlength="320" required></textarea>
+            </label>
+            <label
+              >Assigned reviewer
+              <select id="assigned-reviewer" required>
+                <option value="reviewer-a">Reviewer A</option>
+                <option value="reviewer-b">Reviewer B</option>
+              </select>
+            </label>
+            <label>
+              <input id="confirm-public-statement" type="checkbox" required />
+              I confirm that this award should be revoked and the public statement is accurate.
+            </label>
+            <button id="submit-revocation">Review and revoke award</button>
+          </form>
         </section>
         <button id="logout" type="button">Sign out</button>
       </section>

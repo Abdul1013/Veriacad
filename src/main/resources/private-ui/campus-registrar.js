@@ -1,4 +1,4 @@
-// Keeps the registrar session in memory and drives tenant-scoped award issuance.
+// Client for campus-registrar.html; calls private auth, award, claim-code, and revocation APIs.
 const element = id => document.getElementById(id);
 let accessToken;
 let awardId;
@@ -18,7 +18,7 @@ async function api(path, body, idempotencyKey) {
             401:"These are campus registrar credentials. Check the email and password, then sign in again.",
             403:"This account does not have registrar permission.",
             404:"This award is unavailable to this institution.",
-            409:"This request conflicts with an earlier award. Review the award and retry.",
+            409:"The request conflicts with existing award state. Review the award before retrying.",
             429:"The service is busy. Wait briefly and try again.",
             503:"The database is temporarily unavailable. Try again shortly."
         };
@@ -62,6 +62,7 @@ async function issueAward() {
     const result = await api("registrar/awards", award, requestKey);
     awardId = result.id;
     element("award-id").textContent = awardId;
+    element("revoke-award-id").value = awardId;
     element("issued").hidden = false;
     requestKey = crypto.randomUUID();
     element("status").textContent = "Award issued. Generate a one-time code for the graduate.";
@@ -78,6 +79,39 @@ async function rotateClaimCode() {
     element("status").textContent = "Claim code ready. Deliver it only to the intended graduate.";
 }
 
+async function revokeAward() {
+    const id = element("revoke-award-id").value.trim();
+    const reasonCode = element("revoke-reason").value;
+    const reviewer = element("assigned-reviewer").value;
+    const confirmed = window.confirm(
+        `Revoke campus award ${id} for ${reasonCode}? Public serial checks will show it as revoked. A valid holder-authorized share may show the public statement. Private notes will be available only to ${reviewer}. This cannot be undone.`,
+    );
+    if (!confirmed) {
+        element("status").textContent = "Revocation cancelled. No changes were made.";
+        return;
+    }
+
+    const button = element("submit-revocation");
+    button.disabled = true;
+    element("status").textContent = "Submitting revocation…";
+    try {
+        const result = await api("registrar/awards/"+encodeURIComponent(id)+"/revoke", {
+            reasonCode,
+            publicReason:element("public-reason").value.trim(),
+            internalNotes:element("internal-notes").value.trim(),
+            reviewer,
+            confirmPublicStatement:element("confirm-public-statement").checked
+        });
+        if (result?.status !== "REVOKED") {
+            element("status").textContent = "Unexpected response. Check award status before retrying.";
+            return;
+        }
+        element("status").textContent = "Award revoked. The assigned reviewer can read the private notes.";
+    } finally {
+        button.disabled = false;
+    }
+}
+
 element("login").onsubmit = handle(signIn);
 element("award").onsubmit = handle(async () => {
     element("issue").disabled = true;
@@ -86,4 +120,5 @@ element("award").onsubmit = handle(async () => {
 });
 element("award").addEventListener("input", () => { requestKey = crypto.randomUUID(); });
 element("rotate").onclick = handle(rotateClaimCode);
+element("revoke-award").onsubmit = handle(revokeAward);
 element("logout").onclick = () => location.reload();

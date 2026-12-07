@@ -1,16 +1,82 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Graduate wallet</title><link rel="stylesheet" href="/layout.css"><main><a href="/">Credential administration</a>
-<h1>Graduate wallet</h1><form id="login"><label>Email <input id="email" type="email" required autocomplete="username"></label>
-<label>Password <input id="password" type="password" minlength="12" maxlength="128" required autocomplete="current-password"></label>
-<button>Sign in</button><button id="register" type="button">Create student account</button></form>
-<section id="wallet" hidden><form id="redeem"><label>One-time enrollment code <input id="code" autocomplete="off" required minlength="43" maxlength="43"></label>
-<button>Claim enrollment</button></form><h2>My awards</h2><ul id="awards"></ul><button id="more" hidden>More awards</button>
-<fieldset id="sharing" hidden><legend>Share an award</legend><p id="selected"></p>
-<label>Purpose <select id="purpose"><option>EMPLOYMENT</option><option>GRAD_ADMISSIONS</option><option>PUBLIC_PORTFOLIO</option></select></label>
-<label><input type="checkbox" id="grade" disabled> Include grade</label>
-<label><input type="checkbox" id="reference" disabled> Include enrollment reference</label>
-<label>Expires in days <input type="number" id="days" value="14" min="1" max="365"></label>
-<label>Maximum views <input type="number" id="views" value="25" min="1" max="10000"></label>
-<button id="share">Create share link</button> <button id="certificate">Download certificate with QR</button>
-<p><a id="newlink" rel="noreferrer"></a></p><ul id="shares"></ul></fieldset>
-<button id="logout">Clear local session</button></section><p id="status" role="status"></p></main><script src="/wallet.js"></script><script src="/wallet-shares.js"></script></html>
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Graduate wallet</title
+  ><link rel="stylesheet" href="/layout.css" />
+  <main>
+    <a href="/">Credential administration</a>
+    <h1>Graduate wallet</h1>
+    <form id="login">
+      <label
+        >Email <input id="email" type="email" required autocomplete="username"
+      /></label>
+      <label
+        >Password
+        <input
+          id="password"
+          type="password"
+          minlength="12"
+          maxlength="128"
+          required
+          autocomplete="current-password"
+      /></label>
+      <button>Sign in</button
+      ><button id="register" type="button">Create student account</button>
+    </form>
+    <section id="wallet" hidden>
+      <form id="redeem">
+        <label
+          >One-time enrollment code
+          <input
+            id="code"
+            autocomplete="off"
+            required
+            minlength="43"
+            maxlength="43"
+        /></label>
+        <button>Claim enrollment</button>
+      </form>
+      <h2>My awards</h2>
+      <ul id="awards"></ul>
+      <button id="more" hidden>More awards</button>
+      <fieldset id="sharing" hidden>
+        <legend>Share an award</legend>
+        <p id="selected"></p>
+        <label
+          >Purpose
+          <select id="purpose">
+            <option>EMPLOYMENT</option>
+            <option>GRAD_ADMISSIONS</option>
+            <option>PUBLIC_PORTFOLIO</option>
+          </select></label
+        >
+        <label
+          ><input type="checkbox" id="grade" disabled /> Include grade</label
+        >
+        <label
+          ><input type="checkbox" id="reference" disabled /> Include enrollment
+          reference</label
+        >
+        <label
+          >Expires in days
+          <input type="number" id="days" value="14" min="1" max="365"
+        /></label>
+        <label
+          >Maximum views
+          <input type="number" id="views" value="25" min="1" max="10000"
+        /></label>
+        <button id="share">Create share link</button>
+        <button id="certificate">Download certificate with QR</button>
+        <p><a id="newlink" rel="noreferrer"></a></p>
+        <ul id="shares"></ul>
+      </fieldset>
+      <button id="logout">Clear local session</button>
+    </section>
+    <p id="status" role="status"></p>
+  </main>
+  <script src="/wallet.js"></script>
+  <script src="/wallet-shares.js"></script>
+</html>
