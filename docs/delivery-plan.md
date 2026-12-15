@@ -32,3 +32,18 @@ The owner selected a new auditor demonstration for December 7. The local migrati
 | Post 5 · Operations | Rate limits, retention, metrics, redacted logs, PR security checks, load and restore evidence | Record hardware and actual latency/throughput. Owner identifies host and approves publication separately. |
 
 **Campus increment delivered ahead of its scheduled window.** The three-school wallet passed through the local browser. The signed batch endpoint processed a mixed 500-row CSV and a 1,000-row JSON workload. [Results](../traces/campus-wallet.json) · [Cohort run](../traces/campus-cohort.json)
+
+## Rebaseline · 4 December 2026
+
+The owner completed the holder-disclosure integration. Local PostgreSQL and Compose verification remain the evidence for this increment. The owner now reports the production MVP deployed on Render for synthetic/test data; hosted health, recovery and performance evidence are tracked separately below.
+
+| Workstream | Dec 4 status | Evidence / next acceptance |
+|---|---|---|
+| Student wallet and university model | Implemented: three synthetic institutions, institution-scoped registrars, student-owned claimed enrollments and awards, wallet, claim rotation and batches. | [Campus workflow](../traces/campus-wallet.json); production identity proofing and institution SSO remain open. |
+| Holder disclosure and certificates | Implemented and PostgreSQL-tested: purpose/field policies, hash-only share tokens, withdrawal, atomic view cap, certificate QR, serial check, public/private reason separation. | [Disclosure proof](feature-evidence/disclosure-proof.md); cold/concurrent capacity and separately timed expiry remain open. |
+| V7 migration and recovery | Applied to backed-up populated local database; restore count/grant/checkpoint drill completed. | [Restore evidence](../traces/audit-restore.json); external checkpoint custody and hosted restore are operational work. |
+| Autonomous investigation | Deterministic rules, persisted evidence, operator monitoring and stop/resume are in the local implementation. | Existing synthetic traces/evaluation; 20+ independently labeled cases and third-party model evaluation remain open. No LLM provider is enabled. |
+| Product documents | PRD, SRS, matrix, ERD/journey, evaluation and this plan reconciled to observed local acceptance. | Regenerate PDFs from Markdown and visually inspect; owner should independently reproduce key journey before submission. |
+| Release operations | Deployed Render production MVP using synthetic/test data; public verifier, authenticated admin app and investigator service are configured through the Blueprint. | Owner reports deployment after the Dec 6 status-128 incident. Current host health could not be independently checked from this workspace. Fresh hosted smoke/restore evidence, cost review, database export, cold/concurrent benchmark, generic API rate limits, source publication/link checks, licensing choice and formal owner acceptance remain open. |
+
+The Render deployment is a production MVP environment for test data, not a claim that the application is ready for real academic records or institutional load. Public source-repository publication remains deferred. Existing performance measurements are bounded local checks and do not establish hosted production capacity.

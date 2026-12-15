@@ -12,6 +12,6 @@ The repository previously recommended project #2, Multi-School Data Isolation. T
 
 ## Portfolio and feasibility
 
-The credential workflow has an observable user outcome and a testable security property. Main risks are issuer-key trust/rotation, database restore before revocation, status-service availability and noisy detector cases. A local Compose demo is acceptable if hosting cannot keep signing and operator functions private. Do not claim that a signature identifies the human presenter or that a detector case proves misconduct.
+The credential workflow has an observable user outcome and a testable security property. Main risks are issuer-key trust/rotation, database restore before revocation, status-service availability and noisy detector cases. A local Compose path supports reproducibility; the owner reports that the MVP is also deployed on Render with synthetic/test data. Do not claim that a signature identifies the human presenter or that a detector case proves misconduct.
 
 **File context** — Depends on the assignment options and owner decision. Serves PRD, design and capstone narrative.
