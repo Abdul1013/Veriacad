@@ -31,8 +31,9 @@ class CredentialApiIntegrationTest extends LifecycleContract {
         assertEquals(200, post("/api/credentials/"+id+"/revocations",REGISTRAR,REASON).getStatusCode().value());
         assertEquals(200, get("/api/credentials/"+id+"/verification",null).getStatusCode().value());
         jdbc.execute("CREATE ROLE award_private");
+        jdbc.execute("CREATE ROLE award_public");
         var flyway = Flyway.configure().dataSource(dataSource).baselineOnMigrate(true).baselineVersion("2").load();
-        assertEquals(4, flyway.migrate().migrationsExecuted);
+        assertEquals(5, flyway.migrate().migrationsExecuted);
         assertEquals(0, flyway.migrate().migrationsExecuted);
         assertEquals(1,count("SELECT count(*) FROM audit_events WHERE sequence_no=1 AND detail LIKE 'prior_lifecycle_events=2,%'"));
         assertTrue(get("/api/reviews/"+id,REVIEW_A).getBody().contains("Duplicate entry"));
@@ -100,6 +101,10 @@ class CredentialApiIntegrationTest extends LifecycleContract {
         assertTrue(JSON.readTree(get(VERIFY,AUDITOR).getBody()).get("verified").asBoolean());
     }
 
+    @Test
+    void scopedCertificateAndRevocation() throws Exception {
+        new DisclosureAcceptance(this).exercise();
+    }
     @Test
     void mixedCohortAndThousandRowBudget() throws Exception {
         new CohortAcceptance(this).exercise();

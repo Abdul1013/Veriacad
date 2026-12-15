@@ -1,6 +1,6 @@
 # Threat model and enforced controls
 
-Scope is a synthetic single-school demonstration. The assets are signing authority, award authenticity, current revocation status, private reasons, and the completeness of investigation evidence.
+Scope is a deployed production MVP using synthetic/test data across three fictional schools. It is not approved for real learner records, real academic decisions, or production signing keys. The assets are signing authority, award authenticity, current revocation status, private reasons, and the completeness of investigation evidence.
 
 | Threat or failure | Control in this release | Evidence and residual risk |
 |---|---|---|

@@ -12,4 +12,4 @@
 
 The captioned video records a separate successful run. Its generated IDs differ from the latest trace. Evidence omits bearer tokens, raw credentials and private explanations. The Git revision identifies implementation sources; fixtures and captured evidence ship in the subsequent local release commit.
 
-The owner has not yet recorded independent acceptance. Hosted access, free-tier latency and public submission-link checks were deferred.
+This dated record covers local acceptance only; it does not establish hosted access, free-tier latency or public submission-link checks. As of Dec 7, 2026, the owner reports the production MVP deployed on Render for synthetic/test data. Current hosted health and owner acceptance are separate follow-up evidence and are not represented by these local results.

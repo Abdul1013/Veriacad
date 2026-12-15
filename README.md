@@ -191,3 +191,4 @@ Security choices are enforced in code and PostgreSQL grants, not prompt text. Th
 The project currently has no license. The owner deferred the licensing decision until public repository publication. Before publishing the source repository, choose and add an OSI-approved license and check that the repository and deployed MVP links open for signed-out reviewers.
 
 <!-- README entry point: depends on the PRD, SRS, system design, Compose/Render configuration and recorded evidence; serves demo users, reviewers and contributors. -->
+ 
